@@ -1,0 +1,8 @@
+title: { en: "Curry", de: "Curry" }
+context: fanart
+fandom: My Hero Academia
+sets: [illustration]
+order: 62
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/curry.webp }

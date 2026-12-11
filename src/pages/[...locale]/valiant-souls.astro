@@ -1,0 +1,182 @@
+---
+// Case study: the game in one place. Order: world (cover) → in game → party → battle graphics
+// (one enemy start to finish, finished graphics, in motion) → backgrounds → misc → soundtrack.
+import Base from '../../layouts/Base.astro';
+import WorkProcess from '../../components/WorkProcess.astro';
+import JustifiedRows from '../../components/JustifiedRows.astro';
+import SoundList from '../../components/SoundList.astro';
+import Cover from '../../components/Cover.astro';
+import Slices from '../../components/Slices.astro';
+import PartyMenu from '../../components/PartyMenu.astro';
+import MotionRow, { type Clip } from '../../components/MotionRow.astro';
+import { Image, getImage } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { localePaths, pdfHref } from '../../lib/paths';
+import { worksFor } from '../../lib/works';
+import { t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const ITCH = 'https://littleheroesrpg.itch.io/valiant-souls';
+
+const get = async (id: string) => (await getEntry('works', id))!;
+const [party, bunny] = await Promise.all(['vs-party', 'snowbunny'].map(get));
+const all = await worksFor('valiant-souls');
+const pick = (prefix: string) => all.filter((w) => w.id.startsWith(prefix));
+const backgrounds = pick('vs-bg-');
+const shots = pick('vs-shot-');
+const battle = pick('vs-battle-');
+const misc = pick('vs-misc-');
+
+// cover: one painted battle background under the title, then the game in action and the campfire key art,
+// so the slices hold people, not only empty landscapes
+const coverArt = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/{vs-bg,vs-shots,vs-sketch}/*.webp', { eager: true });
+const ca = (path: string) => coverArt[`../../assets/art/${path}.webp`].default;
+const cover = [
+  { src: ca('vs-bg/limenas-ruins-night') },
+  { src: ca('vs-shots/battle'), pos: '66% 50%' },
+  { src: ca('vs-sketch/fireplace-group'), pos: '50% 42%' },
+];
+
+const full = (src: ImageMetadata) => getImage({ src, format: 'webp', quality: 90 }).then((r) => r.src);
+const shotImgs = await Promise.all(shots.map(async (w) => ({ w, img: w.data.stages[0].image, full: await full(w.data.stages[0].image) })));
+
+const clips: Clip[] = [
+  { name: 'vs-monsters', w: 800, h: 1000, label: { en: 'Monsters: idle, attack, hit', de: 'Monster: Idle, Angriff, Treffer' } },
+  { name: 'vs-vine-attack', w: 500, h: 375, label: { en: 'Vine: battle animations', de: 'Vine: Kampfanimationen' } },
+  { name: 'vs-victory', w: 600, h: 1000, label: { en: 'Victory screen', de: 'Victory-Screen' } },
+];
+
+const c = {
+  en: {
+    eyebrow: 'Indie JRPG · free demo on itch.io',
+    logline: 'In a world torn between ancient technology and tradition, the young Rune Knight Vine is caught between the fronts. He must find out why the energy that flows through all life is fading, and solve a mystery that runs through his own life.',
+    play: 'Play the demo on itch.io',
+    facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Two-person indie team plus a few helpers'], ['Demo', 'Chapter 1, free'], ['Status', 'In development']],
+    shots: 'In game', shotsText: 'Maps, story scenes and the battle screen, as they look in the demo.',
+    party: 'The party', partyText: 'Seven heroes. Hover, click or tap a name to bring them forward.',
+    battle: 'Battle graphics', battleText: 'Graphics for the battles, and one monster from sketch to motion.',
+    enemy: 'One enemy, start to finish', finished: 'Monsters & characters', motion: 'In motion',
+    world: 'Battle backgrounds', worldText: 'Painted backdrops for the fights, one per region.',
+    misc: 'Miscellaneous', miscText: 'Icons, tiles, sprites and storyboards: the small pieces a game needs.',
+    music: 'Soundtrack', musicText: 'Music for the game, made in Cubase.',
+  },
+  de: {
+    eyebrow: 'Indie-JRPG · kostenlose Demo auf itch.io',
+    logline: 'In einer Welt, die zwischen antiker Technologie und Tradition zerrissen ist, gerät der angehende Rune Knight Vine zwischen die Fronten. Er muss nicht nur herausfinden, warum die Energie, die durch alles Leben fließt, immer schwächer wird, sondern auch ein Mysterium lösen, das sich durch sein eigenes Leben zieht.',
+    play: 'Demo auf itch.io spielen',
+    facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Indie-Team aus zwei Leuten und ein paar Helfern'], ['Demo', 'Kapitel 1, kostenlos'], ['Status', 'In Entwicklung']],
+    shots: 'Im Spiel', shotsText: 'Karten, Story-Szenen und der Kampfbildschirm, so wie in der Demo.',
+    party: 'Die Party', partyText: 'Sieben Helden. Namen anfahren, anklicken oder antippen, um sie nach vorne zu holen.',
+    battle: 'Kampfgrafik', battleText: 'Grafiken für die Kämpfe und ein Monster von der Skizze bis zur Bewegung.',
+    enemy: 'Ein Gegner, von Anfang bis Ende', finished: 'Monster & Figuren', motion: 'In Bewegung',
+    world: 'Kampfhintergründe', worldText: 'Gemalte Kulissen für die Kämpfe, eine pro Region.',
+    misc: 'Sonstiges', miscText: 'Icons, Tiles, Sprites und Storyboards: die kleinen Teile, die ein Spiel braucht.',
+    music: 'Soundtrack', musicText: 'Musik für das Spiel, erstellt in Cubase.',
+  },
+}[lang];
+---
+<Base lang={lang} title="Valiant Souls" description={c.eyebrow} current="valiant-souls">
+  <!-- cover: the world, as slanted slices (one battle background each) -->
+  <Cover materia="valiant-souls" eyebrow={c.eyebrow} title="Valiant Souls" lead={c.logline} serif facts={c.facts}>
+    <Slices slot="art" images={cover} />
+    <Fragment slot="actions">
+      <a class="btn btn-primary" href={ITCH} target="_blank" rel="noopener">{c.play} <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-secondary" href={pdfHref('Valiant-Souls', lang)} download>{t(lang, 'set.pdf')}</a>
+    </Fragment>
+  </Cover>
+
+  <!-- in game -->
+  <section class="chapter band" data-tinted style="--h: 100">
+    <div class="wrap chapter-head"><h2 class="section-title">{c.shots}</h2><p class="secondary">{c.shotsText}</p></div>
+    <div class="wrap chapter-body">
+      <ul class="shots" data-gallery>
+        {shotImgs.map(({ w, img, full: f }, i) => (
+          <li class:list={{ main: i === 0 }}>
+            <a href={f} data-pswp-width={img.width} data-pswp-height={img.height}>
+              <Image src={img} alt={w.data.title[lang]} widths={[640, 960, 1280].filter((x) => x <= img.width)} sizes={i === 0 ? '(min-width: 960px) 66vw, 100vw' : '(min-width: 960px) 33vw, 100vw'} format="webp" />
+            </a>
+            <p class="mono muted">{w.data.title[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- party -->
+  <section class="chapter band" data-tinted style={`--h: ${party.data.hue ?? 25}`}>
+    <div class="wrap chapter-head"><h2 class="section-title">{c.party}</h2><p class="secondary">{c.partyText}</p></div>
+    <PartyMenu work={party} lang={lang} />
+  </section>
+
+  <!-- battle graphics: process → finished → in motion, one region -->
+  <section class="chapter band" data-tinted style="--h: 290">
+    <div class="wrap chapter-head"><h2 class="section-title">{c.battle}</h2><p class="secondary">{c.battleText}</p></div>
+    <div class="subgroup"><h3 class="wrap sub">{c.enemy}</h3><WorkProcess work={bunny} lang={lang} /></div>
+    <div class="subgroup"><h3 class="wrap sub">{c.finished}</h3><div class="wrap sub-body"><JustifiedRows works={battle} lang={lang} rowHeight={360} /></div></div>
+    <div class="subgroup"><h3 class="wrap sub">{c.motion}</h3><div class="wrap sub-body"><MotionRow clips={clips} lang={lang} /></div></div>
+  </section>
+
+  <!-- battle backgrounds -->
+  <section class="chapter band" data-tinted style="--h: 235">
+    <div class="wrap chapter-head"><h2 class="section-title">{c.world}</h2><p class="secondary">{c.worldText}</p></div>
+    <div class="wrap chapter-body"><JustifiedRows works={backgrounds} lang={lang} rowHeight={300} /></div>
+  </section>
+
+  <!-- the rest stays neutral, like the closing walls on the other set pages -->
+  <section class="chapter band">
+    <div class="wrap chapter-head"><h2 class="section-title">{c.misc}</h2><p class="secondary">{c.miscText}</p></div>
+    <div class="wrap chapter-body"><JustifiedRows works={misc} lang={lang} rowHeight={300} /></div>
+  </section>
+
+  <section class="chapter band soundtrack last">
+    <div class="wrap music">
+      <div class="chapter-head flush"><h2 class="section-title">{c.music}</h2><p class="secondary">{c.musicText}</p></div>
+      <SoundList lang={lang} />
+    </div>
+  </section>
+
+</Base>
+
+<script>
+  import { initLightboxes } from '../../lib/lightbox';
+  initLightboxes();
+</script>
+
+<style>
+  /* sub-chapters: a clear second level under the serif chapter title, one rhythm for all three */
+  .sub { font: 500 20px/28px var(--sans); color: var(--text); }
+  .subgroup { padding-top: 72px; }
+  .chapter-head + .subgroup { padding-top: 40px; }
+  .sub-body { padding-top: 24px; }
+  .sub::before { content: '▸ '; color: var(--accent); }
+  .music { display: grid; gap: 40px; }
+
+  /* ── in game: battle large, two maps beside it ── */
+  .shots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .shots li { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .shots .main { grid-row: span 2; grid-template-rows: minmax(0, 1fr) auto; }
+  .shots .main a { height: 100%; }
+  .shots .main :global(img) { height: 100%; aspect-ratio: auto; }
+  .shots a { display: block; border-radius: var(--r-card); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .shots :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shots p { font-size: 12px; }
+  @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } .shots .main { grid-row: auto; } .shots .main :global(img) { aspect-ratio: 16 / 9; } }
+
+
+  @media print {
+    /* one chapter per page: headings no longer get stranded at the bottom */
+    .chapter { break-before: page; padding-block: 0; }
+    .soundtrack { display: none; }
+    .chapter-head { grid-template-columns: 1fr; gap: 2mm; }
+    .chapter-body { padding-top: 6mm; }
+    .subgroup { padding-top: 6mm; break-inside: avoid; }
+    /* each sub-chapter starts a page, so a heading never ends up alone at the bottom */
+    .subgroup + .subgroup { break-before: page; }
+    /* the two rows of battle graphics plus their heading must fit one A4 page */
+    .sub-body :global(.jrows) { max-width: 235mm; }
+    .sub { break-after: avoid; }
+    .sub::before { content: none; }
+  }
+</style>

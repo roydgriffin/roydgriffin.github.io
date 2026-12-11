@@ -1,0 +1,6 @@
+title: { en: "Lynne, expressions", de: "Lynne, Mimik" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 62
+stages:
+  - { kind: final, image: ../../assets/art/vs-sketch/lynne-emotions.webp }

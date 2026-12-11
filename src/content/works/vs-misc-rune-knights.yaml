@@ -1,0 +1,6 @@
+title: { en: "Rune Knights, key art", de: "Rune Knights, Key-Art" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 67
+stages:
+  - { kind: final, image: ../../assets/art/vs-sketch/rune-knights-key-art.webp }

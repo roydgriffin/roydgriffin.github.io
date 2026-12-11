@@ -1,0 +1,230 @@
+---
+// Presentation "game": one slot game per block.
+//   banner / logo + text  |  assembled screen (1–2, with a switch)
+//   paytable row underneath: symbols sized by tier (high = characters, low = fruits).
+// Animation stages are win animations: still until hovered / tapped, played once in a row when first seen.
+import { Image, getImage } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import { ctxLabel, type Work } from '../lib/works';
+import { asset } from '../lib/paths';
+
+interface Props { work: Work; lang: Lang }
+const { work, lang } = Astro.props;
+const d = work.data;
+const full = (src: ImageMetadata) => getImage({ src, format: 'webp', quality: 90 }).then((r) => r.src);
+const widths = (img: ImageMetadata, ws: number[]) => { const f = ws.filter((w) => w <= img.width); return f.length ? f : [img.width]; };
+
+const banner = d.cover && { img: d.cover, full: await full(d.cover) };
+const screens = await Promise.all(d.screens.map(async (s) => ({ img: s.image, full: await full(s.image), label: s.label[lang] })));
+const symbols = d.stages.map((s) => ({
+  img: s.image,
+  tier: s.tier ?? 'mid',
+  label: s.label?.[lang] ?? '',
+  video: s.video && { mp4: asset(`video/${s.video}.mp4`), webm: asset(`video/${s.video}.webm`), poster: asset(`video/${s.video}.jpg`) },
+}));
+const animated = symbols.some((s) => s.video);
+// only shown for games whose characters have win animations (currently The Final Frontier)
+const hint = { en: 'Hover over or tap a character: win animation', de: 'Über eine Figur hovern oder sie antippen: Gewinnanimation' }[lang];
+---
+<section class="game" id={work.id} data-gallery>
+ <div class="wrap">
+  <div class="game-top">
+    <div class="game-side">
+      {banner && (
+        <a class="game-banner" href={banner.full} data-pswp-width={banner.img.width} data-pswp-height={banner.img.height}>
+          <Image src={banner.img} alt={`${d.title[lang]}, logo`} widths={widths(banner.img, [400, 800, 1200])} sizes="(min-width: 960px) 360px, 100vw" format="webp" />
+        </a>
+      )}
+      <div class="game-text">
+        <p class="mono ctx">{ctxLabel(work, lang)}{d.year && ` · ${d.year}`}</p>
+        <h2>{d.title[lang]}</h2>
+        {d.tagline && <p class="tagline">{d.tagline[lang]}</p>}
+        {d.caption && <p class="secondary">{d.caption[lang]}</p>}
+        {d.tools.length > 0 && <p class="mono muted">{d.tools.join(' · ')}</p>}
+      </div>
+    </div>
+
+    {screens.length > 0 && (
+      <figure class="game-screen">
+        <div class="screens">
+          {screens.map((s, i) => (
+            <a href={s.full} data-pswp-width={s.img.width} data-pswp-height={s.img.height} data-on={String(i === 0)} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+              <Image src={s.img} alt={`${d.title[lang]}, ${s.label}`} widths={widths(s.img, [800, 1200, 1600, 1920])} sizes="(min-width: 960px) 66vw, 100vw" format="webp" />
+            </a>
+          ))}
+        </div>
+        <figcaption>
+          {screens.length > 1 ? (
+            <div class="switch" role="group" aria-label={d.title[lang]}>
+              {screens.map((s, i) => <button type="button" class="mono" aria-pressed={i === 0 ? 'true' : 'false'} data-i={i}>{s.label}</button>)}
+            </div>
+          ) : <span class="mono muted">{screens[0].label}</span>}
+        </figcaption>
+      </figure>
+    )}
+  </div>
+
+  <ul class="paytable" aria-label={{ en: 'Symbols', de: 'Symbole' }[lang]}>
+    {symbols.map((s, i) => (<Fragment>
+      {i > 0 && symbols[i - 1].tier !== s.tier && <li class="br" aria-hidden="true" />}
+      <li data-tier={s.tier} data-first={i === 0 || symbols[i - 1].tier !== s.tier ? '' : undefined} title={s.label}>
+        {s.video ? (
+          <button type="button" class="cell anim" aria-label={`${s.label}: ${{ en: 'play win animation', de: 'Gewinnanimation abspielen' }[lang]}`}>
+            <video muted playsinline preload="none" poster={s.video.poster} width={s.img.width} height={s.img.height}>
+              <source data-src={s.video.webm} type="video/webm" />
+              <source data-src={s.video.mp4} type="video/mp4" />
+            </video>
+          </button>
+        ) : (
+          <span class="cell">
+            <Image src={s.img} alt={s.label} widths={widths(s.img, [240, 480])} sizes="(min-width: 960px) 200px, 30vw" format="webp" />
+          </span>
+        )}
+      </li>
+    </Fragment>))}
+  </ul>
+  {animated && <p class="hint mono muted">▸ {hint}</p>}
+ </div>
+</section>
+
+<script>
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.game:not([data-ready])').forEach((game) => {
+    game.dataset.ready = '';
+
+    /* screen switch (base game / free games) */
+    const links = [...game.querySelectorAll<HTMLAnchorElement>('.screens > a')];
+    const btns = [...game.querySelectorAll<HTMLButtonElement>('.switch button')];
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const n = Number(b.dataset.i);
+      links.forEach((a, i) => {
+        a.dataset.on = String(i === n);
+        if (i === n) { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); }
+        else { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+      });
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+
+    /* win animations */
+    const cells = [...game.querySelectorAll<HTMLButtonElement>('.cell.anim')];
+    if (!cells.length) return;
+    const vids = cells.map((c) => c.querySelector('video')!);
+    const load = () => vids.forEach((v) => {
+      if (v.dataset.loaded) return;
+      v.dataset.loaded = '';
+      v.querySelectorAll<HTMLSourceElement>('source').forEach((s) => (s.src = s.dataset.src!));
+      v.preload = 'auto';
+      v.load();
+    });
+    const play = (v: HTMLVideoElement) => { load(); v.currentTime = 0; return v.play().catch(() => {}); };
+    vids.forEach((v) => v.addEventListener('ended', () => { v.currentTime = 0; v.closest('.cell')!.removeAttribute('data-playing'); }));
+    vids.forEach((v) => v.addEventListener('play', () => v.closest('.cell')!.setAttribute('data-playing', '')));
+    cells.forEach((c, i) => {
+      c.addEventListener('mouseenter', () => { if (vids[i].paused) play(vids[i]); });
+      c.addEventListener('click', () => play(vids[i]));
+    });
+
+    // load ahead, then play each once in a row the first time the paytable is on screen
+    const row = game.querySelector('.paytable')!;
+    const near = new IntersectionObserver((e) => { if (e[0].isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '600px 0px' });
+    near.observe(row);
+    if (reduce) return;
+    const seen = new IntersectionObserver(async (e) => {
+      if (!e[0].isIntersecting) return;
+      seen.disconnect();
+      for (const v of vids) {
+        await play(v);
+        await new Promise<void>((r) => (v.paused ? r() : v.addEventListener('ended', () => r(), { once: true })));
+      }
+    }, { threshold: 0.75 });
+    seen.observe(row);
+  });
+</script>
+
+<style>
+  /* the tinted band around each game comes from SetPage (.band in global.css, hue from the yaml) */
+  .game { padding-block: 56px; scroll-margin-top: var(--header-h); }
+  .game-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 48px; align-items: start; }
+
+  /* left column: banner, then text */
+  .game-side { display: grid; gap: 24px; }
+  .game-banner { display: block; border-radius: var(--r-card); overflow: hidden; }
+  .game-banner :global(img) { width: 100%; height: auto; display: block; }
+  .game-text { display: grid; gap: 8px; }
+  .game-text h2 { font-size: 28px; line-height: 32px; }
+  .game-text .tagline { font-family: var(--serif); font-size: 20px; line-height: 26px; max-width: 26ch; color: var(--text); }
+  .game-text .secondary { font-size: 15px; line-height: 22px; max-width: 32ch; }
+  .ctx { color: var(--text-3); }
+  :global(.band[data-tinted]) .ctx, :global(.band[data-tinted]) .hint::first-letter { color: oklch(0.80 0.08 var(--h)); }
+
+  /* right column: the assembled screen */
+  .game-screen { margin: 0; display: grid; gap: 12px; }
+  .screens { display: grid; border-radius: var(--r-card); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px rgb(0 0 0 / 0.6); background: var(--bg-deep); }
+  .screens > a { grid-area: 1 / 1; display: block; transition: opacity var(--slow) var(--ease); }
+  .screens > a[data-on='false'] { opacity: 0; pointer-events: none; }
+  .screens :global(img) { width: 100%; height: auto; display: block; }
+  .game-screen figcaption { display: flex; justify-content: flex-end; }
+  .switch { display: flex; gap: 4px; }
+  .switch button {
+    font: inherit; font-size: 12px; color: var(--text-3); background: none; border: 0; cursor: pointer;
+    padding: 6px 10px; border-radius: var(--r-sm);
+    transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+  }
+  .switch button:hover { color: var(--text); }
+  .switch button[aria-pressed='true'] { color: var(--text); background: var(--raised); box-shadow: 0 0 0 1px var(--line-strong); }
+  .switch button[aria-pressed='true']::before { content: '▸ '; color: var(--accent); }
+
+  /* paytable row: one fixed box size per tier, the SAME in every game (symbols are trimmed on import,
+     so each fills its box the same way). A wider gap where a tier starts. */
+  .paytable {
+    --high: clamp(88px, 10vw, 152px); --mid: calc(var(--high) * 0.72); --low: calc(var(--high) * 0.56);
+    list-style: none; margin: 40px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  }
+  .paytable li { flex: none; }
+  .paytable li[data-tier='high'] { width: var(--high); }
+  .paytable li[data-tier='mid'] { width: var(--mid); }
+  .paytable li[data-tier='low'] { width: var(--low); }
+  .paytable li.br { display: none; }
+  .paytable li[data-first]:not(:first-child) { margin-left: 24px; }
+  .cell { display: block; aspect-ratio: 1; position: relative; width: 100%; }
+  .cell :global(img), .cell video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+  /* win animations: black reel cells, like the game */
+  .cell.anim { padding: 0; border: 0; cursor: pointer; background: #000; border-radius: var(--r); overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--fast) var(--ease); }
+  .cell.anim:hover, .cell.anim[data-playing] { box-shadow: 0 0 0 1px var(--line-strong); }
+  .hint { margin-top: 16px; font-size: 12px; }
+
+  @media (max-width: 960px) {
+    .game { padding-block: 40px; }
+    .game-top { grid-template-columns: 1fr; gap: 24px; }
+    .game-side { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); align-items: center; gap: 20px; }
+    .game-text h2 { font-size: 24px; line-height: 28px; }
+    /* three characters per line; mid / low keep the same ratios, each tier on its own line */
+    .paytable { --high: calc((min(100vw, 960px) - 2 * var(--gutter) - 20px) / 3); gap: 10px; }
+    .paytable li.br { display: block; flex-basis: 100%; height: 0; }
+    .paytable li[data-first]:not(:first-child) { margin-left: 0; }
+  }
+  @media (max-width: 560px) {
+    .game-side { grid-template-columns: 1fr; }
+    .game-banner { max-width: 320px; }
+  }
+  /* print: one game per A4 page, desktop layout, no bands */
+  @media print {
+    .game { break-before: page; break-inside: avoid; padding-block: 0; border: 0; background: none; }
+    .game-top { grid-template-columns: 1fr 2.4fr; gap: 8mm; }
+    .game-side { grid-template-columns: 1fr; gap: 4mm; }
+    .game-banner { max-width: none; }
+    .screens { box-shadow: none; }
+    .paytable { --high: 30mm; flex-wrap: nowrap; gap: 3mm; margin-top: 8mm; }
+    .paytable li.br { display: none; }
+    .paytable li[data-first]:not(:first-child) { margin-left: 5mm; }
+    .cell.anim { box-shadow: none; }
+    .switch, .hint { display: none; }
+    .screens > a[data-on='false'] { display: none; }
+    :global(.band[data-tinted]) .ctx { color: var(--text-3); }
+  }
+</style>

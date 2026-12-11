@@ -1,0 +1,6 @@
+title: { en: "Giant grub", de: "Giant Grub" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 31
+stages:
+  - { kind: final, image: ../../assets/art/vs-battle/giant-grub.webp }

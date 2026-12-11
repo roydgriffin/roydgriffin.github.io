@@ -1,0 +1,24 @@
+title: { en: "Fruits Tastylicious", de: "Fruits Tastylicious" }
+context: titan
+sets: [casino]
+order: 40
+display: game
+hue: 35
+cover: ../../assets/art/fruits-tastylicious/banner.webp
+screens:
+  - { image: ../../assets/art/fruits-tastylicious/screen.webp, label: { en: "Base game", de: "Basisspiel" } }
+tagline: { en: "A truly classic reel game.", de: "Ein ganz klassisches Walzenspiel." }
+caption:
+  en: "A classic fruit slot: logo, reels and the full symbol set."
+  de: "Ein klassischer Früchte-Slot: Logo, Walzen und das komplette Symbolset."
+tools: [Photoshop]
+stages:
+  - { kind: final, tier: high, image: ../../assets/art/fruits-tastylicious/seven.webp, label: { en: "Seven", de: "Sieben" } }
+  - { kind: final, tier: high, image: ../../assets/art/fruits-tastylicious/star.webp, label: { en: "Star", de: "Stern" } }
+  - { kind: final, tier: mid, image: ../../assets/art/fruits-tastylicious/bell.webp, label: { en: "Bell", de: "Glocke" } }
+  - { kind: final, tier: mid, image: ../../assets/art/fruits-tastylicious/melon.webp, label: { en: "Melon", de: "Melone" } }
+  - { kind: final, tier: mid, image: ../../assets/art/fruits-tastylicious/grape.webp, label: { en: "Grapes", de: "Trauben" } }
+  - { kind: final, tier: low, image: ../../assets/art/fruits-tastylicious/plum.webp, label: { en: "Plum", de: "Pflaume" } }
+  - { kind: final, tier: low, image: ../../assets/art/fruits-tastylicious/orange.webp, label: { en: "Orange", de: "Orange" } }
+  - { kind: final, tier: low, image: ../../assets/art/fruits-tastylicious/lemon.webp, label: { en: "Lemon", de: "Zitrone" } }
+  - { kind: final, tier: low, image: ../../assets/art/fruits-tastylicious/cherry.webp, label: { en: "Cherries", de: "Kirschen" } }

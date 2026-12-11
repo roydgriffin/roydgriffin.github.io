@@ -1,0 +1,26 @@
+# No assembled game screen exists: the logo panel stands in its place (labelled as key art, not a fake screen).
+title: { en: "Daring Darlings", de: "Daring Darlings" }
+context: titan
+sets: [casino]
+order: 20
+display: game
+hue: 330
+cover: ../../assets/art/daring-darlings/logo.webp
+screens:
+  - { image: ../../assets/art/daring-darlings/panel.webp, label: { en: "Key art", de: "Key-Art" } }
+tagline: { en: "Three ladies living in luxury.", de: "Drei Ladies im Luxus." }
+caption:
+  en: "Logo, key art, character portraits, scatter, jewel and dessert symbols."
+  de: "Logo, Key-Art, Charakterporträts, Scatter, Juwelen- und Dessert-Symbole."
+tools: [Photoshop]
+stages:
+  - { kind: final, tier: high, image: ../../assets/art/daring-darlings/lady-1.webp, label: { en: "Character 1", de: "Figur 1" } }
+  - { kind: final, tier: high, image: ../../assets/art/daring-darlings/lady-2.webp, label: { en: "Character 2", de: "Figur 2" } }
+  - { kind: final, tier: high, image: ../../assets/art/daring-darlings/lady-3.webp, label: { en: "Character 3", de: "Figur 3" } }
+  - { kind: final, tier: mid, image: ../../assets/art/daring-darlings/scatter.webp, label: { en: "Scatter", de: "Scatter" } }
+  - { kind: final, tier: mid, image: ../../assets/art/daring-darlings/jewel-heart.webp, label: { en: "Heart", de: "Herz" } }
+  - { kind: final, tier: mid, image: ../../assets/art/daring-darlings/jewel-ruby.webp, label: { en: "Ruby", de: "Rubin" } }
+  - { kind: final, tier: mid, image: ../../assets/art/daring-darlings/jewel-clover.webp, label: { en: "Clover", de: "Kleeblatt" } }
+  - { kind: final, tier: low, image: ../../assets/art/daring-darlings/strawberry.webp, label: { en: "Strawberry", de: "Erdbeere" } }
+  - { kind: final, tier: low, image: ../../assets/art/daring-darlings/cherry.webp, label: { en: "Cherry", de: "Kirsche" } }
+  - { kind: final, tier: low, image: ../../assets/art/daring-darlings/mandarin.webp, label: { en: "Mandarin", de: "Mandarine" } }

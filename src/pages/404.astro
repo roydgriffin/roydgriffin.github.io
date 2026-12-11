@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/paths';
+---
+<Base lang="en" title="404" noindex>
+  <div class="wrap nf">
+    <div class="window box">
+      <p class="eyebrow-w">404</p>
+      <h1>Nothing here… but you can escape.</h1>
+      <a class="ptr" href={href("/")}>Back to the start</a>
+    </div>
+  </div>
+</Base>
+<style>
+  .nf { min-height: 70svh; display: grid; place-items: center; }
+  .box { padding: 2rem 2.5rem; display: grid; gap: .75rem; max-width: 30rem; }
+  .eyebrow-w { color: var(--win-text-2); font-family: var(--mono); font-size: 12px; }
+  h1 { font-size: 1.75rem; }
+  a { font-weight: 500; }
+</style>

@@ -1,0 +1,6 @@
+title: { en: "NPC sprites, Selrand townsfolk", de: "NPC-Sprites, Bewohner von Selrand" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 65
+stages:
+  - { kind: final, image: ../../assets/art/vs-sprites/selrand-npcs.webp }

@@ -1,0 +1,78 @@
+---
+// Home: the four sections as tall doors. Hover or focus one and it opens wider and takes its colour;
+// the others step back. Touch screens and phones get a plain stack with everything visible.
+import { getImage } from 'astro:assets';
+import Materia from './Materia.astro';
+import type { MateriaKey } from '../lib/materia';
+interface Door { key: MateriaKey; href: string; title: string; text: string; meta: string; img: ImageMetadata; pos?: string; ink?: boolean }
+interface Props { doors: Door[]; label: string }
+const { doors, label } = Astro.props;
+const imgs = await Promise.all(doors.map((d) =>
+  getImage({ src: d.img, widths: [480, 800, 1200].filter((w) => w <= d.img.width), format: 'webp', quality: 80 })));
+---
+<nav class="doors" aria-label={label}>
+  <ul>
+    {doors.map((d, i) => (
+      <li class="door" data-m={d.key}>
+        <a href={d.href}>
+          <img src={imgs[i].src} srcset={imgs[i].srcSet.attribute} sizes="(min-width: 861px) 45vw, 100vw" alt="" loading="lazy" decoding="async"
+               data-ink={d.ink ? '' : undefined} style={d.pos ? `object-position: ${d.pos}` : undefined} />
+          <span class="door-num mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="door-body">
+            <Materia kind={d.key} size={44} />
+            <span class="door-title">{d.title}</span>
+            <span class="door-text">{d.text}</span>
+            <span class="door-meta mono">{d.meta}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .doors ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; height: clamp(480px, 74svh, 740px); }
+  .door { position: relative; flex: 1 1 0; min-width: 0; border-radius: var(--r-card); overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: flex-grow var(--slow) var(--ease); }
+  .door a { position: absolute; inset: 0; display: block; color: var(--text); }
+  .door a:focus-visible { outline-offset: -3px; }
+  .door img {
+    position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
+    filter: saturate(0.8) brightness(0.72); scale: 1.04;
+    transition: filter var(--slow) var(--ease), scale 700ms var(--ease);
+  }
+  .door img[data-ink] { filter: invert(1) grayscale(1) brightness(0.8) contrast(1.3); opacity: 0.7; }
+  .door::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(11 13 20 / 0.35) 0%, transparent 26%, transparent 42%, rgb(11 13 20 / 0.92) 88%); }
+  .door-num { position: absolute; z-index: 1; top: 24px; left: 28px; color: var(--text-2); }
+  .door-body { position: absolute; z-index: 1; left: 28px; right: 28px; bottom: 28px; display: grid; gap: 12px; justify-items: start; }
+  .door-title { font: 400 clamp(32px, 3vw, 44px)/1 var(--serif); white-space: nowrap; }
+  .door-text { width: min(100%, 19rem); min-height: 66px; /* three lines: titles share one baseline */ font-size: 15px; line-height: 22px; color: var(--text-2); transition: opacity var(--mid) var(--ease); }
+  .door-meta { color: var(--text-3); transition: color var(--fast) var(--ease); }
+  .door-meta::after { content: ' ▸'; color: var(--accent); }
+
+  /* open the hovered / focused door, the others step back */
+  .door:is(:hover, :focus-within) { flex-grow: 1.8; }
+  .door:is(:hover, :focus-within) img { filter: none; scale: 1; }
+  .door:is(:hover, :focus-within) .door-meta { color: var(--text); }
+  .doors ul:has(.door:is(:hover, :focus-within)) .door:not(:hover, :focus-within) .door-text { opacity: 0; }
+  .doors ul:has(.door:is(:hover, :focus-within)) .door:not(:hover, :focus-within) img:not([data-ink]) { filter: saturate(0.6) brightness(0.5); }
+  .door:is(:hover, :focus-within) img[data-ink] { filter: invert(1) grayscale(1) brightness(0.9) contrast(1.3); opacity: 0.9; }
+
+  @media (max-width: 860px), (hover: none) {
+    .doors ul { flex-direction: column; height: auto; gap: 12px; }
+    /* phones/touch: a card, picture on top and text below on the surface: no orb or text over a face */
+    .door { flex: none; height: auto; background: var(--surface); }
+    .door a { position: relative; inset: auto; display: grid; }
+    .door img { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; }
+    .door::after { inset: 0 0 auto; aspect-ratio: 16 / 9; background: linear-gradient(180deg, rgb(11 13 20 / 0.45) 0%, transparent 30%); }
+    .door-body { position: relative; inset: auto; padding: 16px 20px 20px; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+    .door-body > :not(:global(.materia)) { grid-column: 1 / -1; }
+    .door-body > .door-title { grid-column: 2; }
+    .door:is(:hover, :focus-within) { flex-grow: 0; }
+    .doors ul:has(.door:is(:hover, :focus-within)) .door:not(:hover, :focus-within) .door-text { opacity: 1; }
+    .door img:not([data-ink]) { filter: saturate(0.9) brightness(0.8); }
+    .door-num { top: 16px; left: 20px; }
+    .door-text { width: min(100%, 26rem); min-height: 0; font-size: 14px; line-height: 20px; }
+    .door :global(.materia) { width: 32px; height: 32px; }
+    .door-title { font-size: 30px; }
+  }
+</style>

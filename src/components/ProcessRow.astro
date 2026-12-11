@@ -1,0 +1,154 @@
+---
+// Presentation "row": every stage side by side, lit one after another; the last one (an animation) plays when reached.
+// For small pieces such as game sprites, where a full-screen scrub is too much.
+// Desktop: scrollytelling. The row holds still (sticky, centred in the screen) over a short runway and the scroll
+//   lights the steps, so they are always seen in full and never run before the row is on screen.
+// Phones / reduced motion: no pin. Once the row is fully in view it plays through by itself (time-based), once.
+import { stageProps, ctxLabel, toolName, type Work } from '../lib/works';
+import type { Lang } from '../i18n/ui';
+
+interface Props { work: Work; lang: Lang }
+const { work, lang } = Astro.props;
+const d = work.data;
+const stages = await stageProps(work, lang);
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="prow wrap" data-prow style={`--n: ${stages.length}`}>
+  <div class="prow-pin">
+  <ol class="prow-steps" data-gallery>
+    {stages.map((s, i) => (
+      <li data-on={i === 0 ? '' : undefined}>
+        <a class="prow-card" href={s.full} data-pswp-width={s.width} data-pswp-height={s.height} aria-label={`${d.title[lang]}: ${s.label}`}>
+          {s.video ? (
+            <video muted loop playsinline preload="none" poster={s.video.poster} width={s.width} height={s.height} aria-hidden="true">
+              <source data-src={s.video.webm} type="video/webm" />
+              <source data-src={s.video.mp4} type="video/mp4" />
+            </video>
+          ) : (
+            <img src={s.src} srcset={s.srcSet} sizes="(min-width: 861px) 25vw, 50vw" width={s.width} height={s.height} alt="" loading="lazy" decoding="async" />
+          )}
+        </a>
+        <p class="prow-label"><span class="mono">{pad(i)}</span>{s.label}</p>
+      </li>
+    ))}
+  </ol>
+  <span class="prow-track" aria-hidden="true"><span /></span>
+  <div class="prow-text">
+    <p class="mono muted">{ctxLabel(work, lang)}</p>
+    <h3>{d.title[lang]}</h3>
+    {d.caption && <p class="secondary">{d.caption[lang]}</p>}
+    {d.tools.length > 0 && <p class="mono muted">{d.tools.map((x) => toolName(x, lang)).join(' · ')}</p>}
+  </div>
+  </div>
+  <div class="prow-runway" aria-hidden="true"></div>
+</section>
+
+<script>
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pinned = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)');
+  document.querySelectorAll<HTMLElement>('[data-prow]:not([data-ready])').forEach((row) => {
+    row.dataset.ready = '';
+    const pin = row.querySelector<HTMLElement>('.prow-pin')!;
+    const steps = [...row.querySelectorAll<HTMLLIElement>('.prow-steps > li')];
+    const video = row.querySelector('video');
+    const N = steps.length;
+    const load = () => {
+      if (!video || video.dataset.loaded) return;
+      video.dataset.loaded = '';
+      video.querySelectorAll<HTMLSourceElement>('source').forEach((s) => (s.src = s.dataset.src!));
+      video.load();
+    };
+    let lit = 0;
+    const show = (n: number, p = (n - 1) / (N - 1)) => {
+      row.style.setProperty('--p', p.toFixed(3));
+      if (n === lit) return;
+      lit = n;
+      steps.forEach((s, i) => { s.toggleAttribute('data-on', i < n); s.toggleAttribute('data-now', i === n - 1); });
+      if (!video) return;
+      if (n === N) { load(); video.play().catch(() => {}); } else video.pause();
+    };
+    show(1, 0);
+    if (reduce) { show(N, 1); return; }
+
+    // desktop: progress = how far the runway has scrolled past while the row is held
+    const onScroll = () => {
+      const r = row.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(pin).top) || 0;
+      const p = Math.min(1, Math.max(0, (top - r.top) / Math.max(1, r.height - pin.offsetHeight)));
+      // the first step is lit on arrival, the last one gets the final stretch to play
+      show(Math.min(N, 1 + Math.floor(p * N * 0.999)), p);
+    };
+    let raf = 0;
+    const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; onScroll(); }); };
+    // keeps the held row centred in the screen whatever its height
+    new ResizeObserver(() => row.style.setProperty('--ph', `${pin.offsetHeight}px`)).observe(pin);
+
+    // phones: plays through once the whole row is on screen
+    let played = false;
+    const play = () => {
+      if (played) return;
+      played = true;
+      for (let i = 2; i <= N; i++) setTimeout(() => show(i), (i - 1) * 900);
+    };
+
+    const io = new IntersectionObserver(([e]) => {
+      if (pinned.matches) {
+        if (e.isIntersecting) { addEventListener('scroll', tick, { passive: true }); onScroll(); }
+        else { removeEventListener('scroll', tick); video?.pause(); }
+      } else if (e.intersectionRatio >= 0.75) play();
+      else if (!e.isIntersecting) video?.pause();
+      else if (lit === N) video?.play().catch(() => {});
+    }, { threshold: [0, 0.75] });
+    io.observe(row);
+  });
+</script>
+
+<style>
+  .prow { padding-block: 24px 0; }
+  .prow-pin { display: grid; gap: 16px; }
+  .prow-runway { display: none; }
+  /* desktop: the row is held centred in the screen while a runway of one screen height scrolls past */
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+    .prow-pin { position: sticky; top: max(calc(var(--header-h) + 16px), calc(50svh + var(--header-h) / 2 - var(--ph, 560px) / 2)); }
+    .prow-runway { display: block; height: 100svh; }
+  }
+  .prow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+  .prow-steps li { display: grid; gap: 10px; }
+  .prow-card {
+    position: relative; display: block; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden;
+    background: var(--surface); box-shadow: 0 0 0 1px var(--line);
+    transition: box-shadow var(--mid) var(--ease);
+  }
+  .prow-card :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+    opacity: 0.22; filter: grayscale(1); transition: opacity var(--slow) var(--ease), filter var(--slow) var(--ease); }
+  li[data-on] .prow-card :is(img, video) { opacity: 1; filter: none; }
+  li[data-now] .prow-card { box-shadow: 0 0 0 2px var(--accent); }
+  .prow-label { display: flex; gap: 10px; align-items: baseline; font-size: 15px; color: var(--text-3); transition: color var(--mid) var(--ease); }
+  .prow-label .mono { font-size: 12px; }
+  li[data-on] .prow-label { color: var(--text); }
+  /* the progress line under the labels fills as the row is scrolled */
+  .prow-track { height: 2px; border-radius: 1px; background: var(--line); overflow: hidden; }
+  .prow-track > span { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  .prow-text { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; row-gap: 4px; align-items: baseline; padding-top: 8px; }
+  .prow-text > :first-child { grid-column: 1 / -1; }
+  .prow-text h3 { font-size: 20px; }
+  .prow-text .secondary { font-size: 15px; line-height: 22px; }
+  .prow-text > :last-child:not(.secondary) { grid-column: 1 / -1; }
+  @media (max-width: 860px) {
+    .prow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .prow-track { display: none; }
+    .prow-text { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .prow { break-inside: avoid; }
+    .prow-pin { position: static !important; }
+    .prow-runway { display: none !important; }
+    .prow-steps { grid-template-columns: repeat(var(--n), 45mm); gap: 4mm; }
+    .prow-card :is(img, video) { opacity: 1 !important; filter: none !important; }
+    .prow-card { box-shadow: none !important; }
+    .prow-label { color: #000 !important; }
+    .prow-track { display: none; }
+  }
+</style>

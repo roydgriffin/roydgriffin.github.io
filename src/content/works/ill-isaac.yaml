@@ -1,0 +1,8 @@
+title: { en: "Isaac, sketch", de: "Isaac, Skizze" }
+context: fanart
+fandom: Golden Sun
+sets: [illustration]
+order: 81
+display: wall
+stages:
+  - { kind: sketch, image: ../../assets/art/ill-more/isaac.webp }

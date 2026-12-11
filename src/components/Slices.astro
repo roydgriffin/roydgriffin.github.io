@@ -1,0 +1,57 @@
+---
+// Cover art: n images side by side, cut with slanted edges and 6px gaps.
+// `ink` turns pencil sketches on paper into light lines on the dark page (as in the home hero): for all slices,
+// or per image.
+import { getImage } from 'astro:assets';
+interface Props {
+  /** phone: false = left out on phones; a string = object-position on phones (default: pos) */
+  images: { src: ImageMetadata; pos?: string; ink?: boolean; phone?: boolean | string }[];
+  ink?: boolean;
+  slant?: number;
+}
+const { images, ink = false, slant = 6 } = Astro.props;
+const r = (x: number) => Math.round(x * 100) / 100;
+// geometry of slice i of n: clip polygon + where the picture sits (in % of the whole art)
+const geo = (i: number, n: number, sl: number) => {
+  const tl = (i / n) * 100, tr = ((i + 1) / n) * 100, last = i === n - 1;
+  const gap = i === 0 ? '0px' : '6px';
+  const clip = `polygon(calc(${r(tl)}% + ${gap}) 0, ${last ? 100 : r(tr)}% 0, ${last ? 100 : r(tr - sl)}% 100%, calc(${i === 0 ? 0 : r(tl - sl)}% + ${gap}) 100%)`;
+  const left = i === 0 ? 0 : tl - sl;
+  return { clip, left: r(left), width: r((last ? 100 : tr) - left) };
+};
+// phones: fewer, wider slices (a narrow sliver of a portrait reads as a random crop)
+const onPhone = images.map((im) => im.phone !== false);
+const m = onPhone.filter(Boolean).length;
+const slices = await Promise.all(images.map(async ({ src, pos, ink: own, phone }, i) => {
+  const d = geo(i, images.length, slant);
+  const pi = onPhone.slice(0, i).filter(Boolean).length;
+  const p = onPhone[i] ? geo(pi, m, slant * 1.6) : d;
+  const img = await getImage({ src, widths: [640, 960, 1280].filter((w) => w <= src.width), format: 'webp', quality: 80 });
+  const ps = pos ?? '50% 50%';
+  return {
+    img, ink: own ?? ink, hide: !onPhone[i], width: d.width,
+    vars: `--clip:${d.clip};--clip-m:${p.clip};--l:${d.left}%;--w:${d.width}%;--l-m:${p.left}%;--w-m:${p.width}%;--pos:${ps};--pos-m:${typeof phone === 'string' ? phone : ps}`,
+  };
+}));
+---
+<div class="slices" aria-hidden="true">
+  {slices.map((s, i) => (
+    <div class="slice" style={s.vars} data-ink={s.ink ? '' : undefined} data-nophone={s.hide ? '' : undefined}>
+      <img src={s.img.src} srcset={s.img.srcSet.attribute} sizes={`(min-width: 641px) ${Math.ceil(s.width)}vw, 60vw`} alt="" fetchpriority={i === 0 ? 'high' : undefined} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .slices { position: absolute; inset: 0; }
+  .slice { position: absolute; inset: 0; clip-path: var(--clip); }
+  .slice > img { position: absolute; top: 0; left: var(--l); width: var(--w); height: 100%; max-width: none; object-fit: cover; object-position: var(--pos); }
+  .slice[data-ink] { background: var(--bg); }
+  .slice[data-ink] > img { filter: invert(1) grayscale(1) brightness(0.9) contrast(1.25); mix-blend-mode: screen; opacity: 0.7; }
+  @media (max-width: 640px) {
+    .slice { clip-path: var(--clip-m); }
+    .slice[data-nophone] { display: none; }
+    .slice > img { left: var(--l-m); width: var(--w-m); object-position: var(--pos-m); }
+  }
+  @media print { .slice[data-ink] > img { filter: none; mix-blend-mode: normal; } }
+</style>

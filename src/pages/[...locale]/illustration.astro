@@ -1,0 +1,27 @@
+---
+import SetPage from '../../components/SetPage.astro';
+import Slices from '../../components/Slices.astro';
+import { worksFor, isSketchOnly } from '../../lib/works';
+import { localePaths } from '../../lib/paths';
+import type { Lang } from '../../i18n/ui';
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props as { lang: Lang };
+const copy = {
+  en: { title: 'Illustration', intro: 'Fan art of media that mean a lot to me, and my own work inspired by them. Most pieces start in pencil on paper, then get inked and coloured in Clip Studio or Photoshop. Scroll or tap through each piece to watch it come together.', eyebrow: 'Fan art and own work', facts: [['Process', 'Pencil, ink, digital paint'], ['Tools', 'Clip Studio Paint · Photoshop']] },
+  de: { title: 'Illustration', intro: 'Fan-Art zu Medien, die mir viel bedeuten, und eigene Arbeiten, die davon inspiriert sind. Meist beginnt ein Bild mit Bleistift auf Papier, dann wird es in Clip Studio oder Photoshop getuscht und koloriert. Durch jedes Bild scrollen oder tippen und zusehen, wie es entsteht.', eyebrow: 'Fan-Art und eigene Arbeiten', facts: [['Ablauf', 'Bleistift, Tusche, digital gemalt'], ['Tools', 'Clip Studio Paint · Photoshop']] },
+}[lang];
+const count = (await worksFor('illustration')).filter((w) => !isSketchOnly(w)).length;
+const facts = [[lang === 'de' ? 'Auf dieser Seite' : 'On this page', `${count} ${lang === 'de' ? 'Bilder' : 'pieces'}`], ...copy.facts];
+const art = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/{ill-more,pokesaurs}/*.webp', { eager: true });
+const a = (path: string) => art[`../../assets/art/${path}.webp`].default;
+const slices = [
+  // a landscape under the title: the slice is narrow, and a piece with characters at its edges (Your Name) got cut between them
+  { src: a('ill-more/print-5'), pos: '50% 30%' },
+  { src: a('pokesaurs/4-final'), pos: '62% 50%', phone: false },
+  { src: a('ill-more/tsuyu'), pos: '50% 35%' },
+  { src: a('ill-more/soi'), pos: '50% 30%' },
+];
+---
+<SetPage lang={lang} set="illustration" title={copy.title} eyebrow={copy.eyebrow} intro={copy.intro} facts={facts} pdf="Illustration">
+  <Slices slot="art" images={slices} />
+</SetPage>

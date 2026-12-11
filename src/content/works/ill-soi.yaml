@@ -1,0 +1,7 @@
+title: { en: "Relaxing under a tree", de: "Entspannen unter einem Baum" }
+context: personal
+sets: [illustration]
+order: 63
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/soi.webp }

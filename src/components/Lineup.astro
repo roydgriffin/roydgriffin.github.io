@@ -1,0 +1,121 @@
+---
+// Presentation "lineup": every stage is a character, standing side by side like a party menu.
+// Hover / tap / arrow keys bring one forward; its name and caption show in a menu window.
+import { Image, getImage } from 'astro:assets';
+import { t, type Lang } from '../i18n/ui';
+import { ctxLabel, type Work } from '../lib/works';
+
+interface Props { work: Work; lang: Lang }
+const { work, lang } = Astro.props;
+const d = work.data;
+const fulls = await Promise.all(d.stages.map((s) => getImage({ src: s.image, format: 'webp', quality: 90 })));
+const members = d.stages.map((s, i) => ({
+  name: s.label?.[lang] ?? `${d.title[lang]} ${i + 1}`,
+  caption: s.caption?.[lang] ?? '',
+  image: s.image,
+  full: fulls[i].src,
+  ar: s.image.width / s.image.height,
+}));
+---
+<section class="party wrap" data-party data-cards={d.framed ? '' : undefined}>
+  <div class="party-head">
+    <p class="mono muted">{ctxLabel(work, lang)}{d.year && ` · ${d.year}`}</p>
+    <h3>{d.title[lang]}</h3>
+    {d.caption && <p class="secondary">{d.caption[lang]}</p>}
+  </div>
+
+  <div class="party-stage" data-gallery>
+    {members.map((m, i) => (
+      <a class="member" href={m.full} data-pswp-width={m.image.width} data-pswp-height={m.image.height}
+         data-i={i} data-on={i === 0 ? '' : undefined} aria-label={m.name} style={`flex-grow:${m.ar.toFixed(3)}`}>
+        <Image src={m.image} alt={m.name} widths={[300, 600]} sizes="(min-width: 860px) 22vw, 40vw" format="webp" />
+      </a>
+    ))}
+  </div>
+
+  <div class="party-menu window">
+    <ul class="party-names" role="listbox" aria-label={d.title[lang]}>
+      {members.map((m, i) => (
+        <li><button class="party-name ptr" type="button" role="option" data-i={i} aria-selected={i === 0 ? 'true' : 'false'} data-on={i === 0 ? '' : undefined}>{m.name}</button></li>
+      ))}
+    </ul>
+    <div class="party-info">
+      {members.map((m, i) => (
+        <div class="party-card" data-i={i} hidden={i !== 0}>
+          <p class="party-card-name">{m.name}</p>
+          {m.caption && <p class="party-card-text">{m.caption}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-party]').forEach((party) => {
+    const members = [...party.querySelectorAll<HTMLElement>('.member')];
+    const names = [...party.querySelectorAll<HTMLButtonElement>('.party-name')];
+    const cards = [...party.querySelectorAll<HTMLElement>('.party-card')];
+    let active = 0;
+    const select = (i: number) => {
+      active = (i + members.length) % members.length;
+      members.forEach((m, j) => m.toggleAttribute('data-on', j === active));
+      names.forEach((n, j) => { n.toggleAttribute('data-on', j === active); n.setAttribute('aria-selected', String(j === active)); });
+      cards.forEach((c, j) => (c.hidden = j !== active));
+    };
+    members.forEach((m, i) => m.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') select(i); }));
+    // first tap on touch selects, a second tap opens the lightbox
+    members.forEach((m, i) => m.addEventListener('click', (e) => { if (i !== active) { e.preventDefault(); e.stopPropagation(); select(i); } }, true));
+    names.forEach((n, i) => {
+      n.addEventListener('click', () => select(i));
+      n.addEventListener('mouseenter', () => select(i));
+      n.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(active + 1); names[active].focus(); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(active - 1); names[active].focus(); }
+      });
+    });
+  });
+</script>
+<script>
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+</script>
+
+<style>
+  .party { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'head head' 'stage menu'; gap: 32px 48px; align-items: end; padding-block: 64px; }
+  .party-head { grid-area: head; display: grid; gap: 6px; max-width: 36rem; }
+  .party-head h3 { font-size: 20px; }
+  .party-head .secondary { font-size: 14px; line-height: 20px; }
+
+  .party-stage {
+    grid-area: stage;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 24px 16px 0;
+    border-bottom: 1px solid var(--line-strong);
+    min-height: 0;
+  }
+  .party-stage { height: clamp(280px, 58svh, 540px); }
+  .member { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; margin-inline: -2%; transition: opacity var(--mid) var(--ease), transform var(--mid) var(--ease); opacity: 0.42; transform: scale(0.9); transform-origin: 50% 100%; }
+  .member[data-on] { opacity: 1; transform: scale(1); z-index: 1; }
+  .member :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .party[data-cards] { align-items: center; }
+  .party[data-cards] .party-stage { gap: 12px; padding-top: 0; border-bottom: 0; align-items: center; }
+  .party[data-cards] .member { margin-inline: 0; align-items: center; opacity: 0.5; transform: scale(0.94); transform-origin: 50% 50%; }
+  .party[data-cards] .member :global(img) { border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+  .party[data-cards] .member[data-on] { opacity: 1; transform: scale(1); }
+  .party[data-cards] .member[data-on] :global(img) { box-shadow: 0 0 0 1px var(--line-strong), 0 16px 40px rgb(0 0 0 / 0.5); }
+
+  .party-menu { grid-area: menu; padding: 16px 20px 20px 36px; display: grid; gap: 16px; }
+  .party-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .party-name { width: 100%; height: 32px; padding: 0; text-align: left; background: none; border: 0; font: 400 15px/1 var(--sans); color: rgb(238 240 245 / 0.55); cursor: pointer; transition: color var(--fast) var(--ease); }
+  .party-name:hover, .party-name[data-on] { color: var(--text); }
+  .party-info { border-top: 1px solid rgb(214 222 255 / 0.18); padding-top: 12px; margin-left: -16px; min-height: 64px; }
+  .party-card-name { font-weight: 500; }
+  .party-card-text { font-size: 14px; line-height: 20px; color: var(--win-text-2); margin-top: 4px; }
+
+  @media (max-width: 860px) {
+    .party { grid-template-columns: 1fr; grid-template-areas: 'head' 'stage' 'menu'; gap: 20px; padding-block: 40px; }
+    .party-stage { padding-inline: 0; height: 44svh; }
+    .party[data-cards] .party-stage { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .party[data-cards] .member { height: auto; }
+  }
+</style>

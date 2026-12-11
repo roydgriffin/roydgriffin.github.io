@@ -1,0 +1,44 @@
+---
+// Server wrapper: optimises the stage images, then renders the right presentation.
+import ProcessReveal from './ProcessReveal';
+import Lineup from './Lineup.astro';
+import Compare from './Compare.astro';
+import SlotGame from './SlotGame.astro';
+import ProcessRow from './ProcessRow.astro';
+import { stageProps, displayOf, ctxLabel, toolName, type Work } from '../lib/works';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  work: Work; lang: Lang;
+  transition?: 'fade' | 'wipe';
+  flip?: boolean; eager?: boolean;
+}
+const { work, lang, transition, flip, eager } = Astro.props;
+const display = displayOf(work);
+const d = work.data;
+const meta = [ctxLabel(work, lang), ...(d.year ? [String(d.year)] : []), ...d.tools.map((x) => toolName(x, lang))];
+const island = display === 'feature' || display === 'stepper';
+const stages = island ? await stageProps(work, lang) : [];
+---
+{display === 'row' ? (
+  <ProcessRow work={work} lang={lang} />
+) : display === 'lineup' ? (
+  <Lineup work={work} lang={lang} />
+) : display === 'game' ? (
+  <SlotGame work={work} lang={lang} />
+) : display === 'compare' ? (
+  <Compare work={work} lang={lang} flip={flip} />
+) : (
+  <ProcessReveal
+    client:visible={{ rootMargin: "1200px" }}
+    stages={stages}
+    transition={transition ?? d.transition}
+    mode={display === 'feature' ? 'scroll' : 'stepper'}
+    title={d.title[lang]}
+    caption={d.caption?.[lang]}
+    meta={meta}
+    flip={flip}
+    eager={eager}
+    labels={{ hint: t(lang, 'process.hint'), hintTouch: t(lang, 'process.hintTouch'), zoom: t(lang, 'process.zoom') }}
+  />
+)}

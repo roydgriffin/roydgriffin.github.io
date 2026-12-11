@@ -1,0 +1,162 @@
+---
+// Party menu: the whole party in an FF-style window (face + name per row), the chosen member shown large.
+// Everyone is visible at a glance; hover (desktop), click or tap swaps the portrait. Stages = members, in order.
+// The originals share one scale, so every portrait is drawn at the SAME scale (relative to the stage height)
+// and placed so its face (stage `focus`, original px) lands on the same point. Same for the menu faces and print.
+import { Image, getImage } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import type { Work } from '../lib/works';
+
+interface Props { work: Work; lang: Lang }
+const { work, lang } = Astro.props;
+const members = await Promise.all(work.data.stages.map(async (s, i) => ({
+  img: s.image,
+  name: s.label?.[lang] ?? `#${i + 1}`,
+  line: s.caption?.[lang],
+  full: (await getImage({ src: s.image, format: 'webp', quality: 90 })).src,
+  pos: `--w:${s.image.width};--fx:${s.focus?.[0] ?? s.image.width / 2};--fy:${s.focus?.[1] ?? s.image.height / 3}`,
+})));
+const n = members.length;
+// how far bodies reach sideways from the head (original px, most busts): sets the scale on narrow stages
+const reach = 300;
+// most hair above the eyes (original px): the shared eye line sits that far down, so no head is cut off
+const hair = Math.max(...work.data.stages.map((s) => (s.focus?.[1] ?? s.image.height / 3) - (s.box?.[1] ?? 0)));
+const pad = (i: number) => String(i).padStart(2, '0');
+---
+<div class="party wrap" data-gallery>
+  <div class="party-menu window" role="group" aria-label={work.data.title[lang]}>
+    <ol>
+      {members.map((m, i) => (
+        <li>
+          <button type="button" class="member ptr" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'} data-on={i === 0 ? '' : undefined}>
+            <span class="face" style={m.pos}><Image src={m.img} alt="" widths={[m.img.width]} sizes="200px" format="webp" /></span>
+            <span class="member-name">{m.name}</span>
+            <span class="mono member-no">{pad(i + 1)}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <figure class="party-stage">
+    <div class="portraits" style={`--hair:${Math.round(hair)};--reach:${reach}`}>
+      {members.map((m, i) => (
+        <a href={m.full} style={m.pos} data-pswp-width={m.img.width} data-pswp-height={m.img.height} data-on={String(i === 0)} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+          <Image src={m.img} alt={m.name} widths={[m.img.width]} sizes={`${m.img.width}px`} format="webp" />
+        </a>
+      ))}
+    </div>
+    <figcaption>
+      {members.map((m, i) => (
+        <div class="caption" data-on={String(i === 0)}>
+          <p class="mono muted">{pad(i + 1)} / {pad(n)}</p>
+          <p class="big-name">{m.name}</p>
+          {m.line && <p class="secondary">{m.line}</p>}
+        </div>
+      ))}
+    </figcaption>
+  </figure>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.party:not([data-ready])').forEach((party) => {
+    party.dataset.ready = '';
+    const btns = [...party.querySelectorAll<HTMLButtonElement>('.member')];
+    const shots = [...party.querySelectorAll<HTMLAnchorElement>('.portraits > a')];
+    const caps = [...party.querySelectorAll<HTMLElement>('.caption')];
+    const pick = (n: number) => {
+      btns.forEach((b, i) => { b.setAttribute('aria-pressed', String(i === n)); b.toggleAttribute('data-on', i === n); });
+      shots.forEach((a, i) => {
+        a.dataset.on = String(i === n);
+        if (i === n) { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); } else { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+      });
+      caps.forEach((c, i) => (c.dataset.on = String(i === n)));
+    };
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    btns.forEach((b, i) => {
+      b.addEventListener('click', () => pick(i));
+      if (fine) b.addEventListener('mouseenter', () => pick(i));
+    });
+    // arrow keys move through the list, like a game menu
+    party.querySelector('.party-menu')!.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      const cur = btns.findIndex((b) => b === document.activeElement);
+      if (cur < 0 || !['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(ke.key)) return;
+      ke.preventDefault();
+      const next = (cur + (ke.key === 'ArrowDown' || ke.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+      btns[next].focus();
+      pick(next);
+    });
+  });
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+</script>
+
+<style>
+  .party { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 48px; }
+
+  /* the menu window */
+  .party-menu { padding: 12px 12px 12px 28px; }
+  .party-menu ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .member {
+    width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 14px;
+    padding: 6px 10px 6px 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--win-text-2);
+    font: inherit; font-size: 17px; text-align: left; cursor: pointer;
+    transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .member:hover, .member[data-on] { background: rgb(255 255 255 / 0.06); color: var(--text); }
+  /* menu face: one scale for all (0.26 px per original px), face centred in the box */
+  .face { position: relative; width: 48px; height: 48px; border-radius: var(--r-sm); overflow: hidden; background: rgb(5 8 22 / 0.6); box-shadow: 0 0 0 1px rgb(214 222 255 / 0.25); --t: 0.26px; }
+  .face :global(img) { position: absolute; max-width: none; width: calc(var(--w) * var(--t)); height: auto; left: calc(50% - var(--fx) * var(--t)); top: calc(44% - var(--fy) * var(--t)); }
+  .member-no { font-size: 12px; color: rgb(214 222 255 / 0.5); }
+
+  /* the stage: chosen member large, name beside */
+  .party-stage { margin: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 32px; }
+  /* stage: every portrait at one scale, every head on the same spot (stage `focus`: between the eyes, Rezo in profile:
+     head centre), so switching only swaps the picture and nothing moves. The eye line sits just low enough that the
+     tallest hair fits under the top edge; wide shoulders and weapons fade out at the sides.
+     Busts end at different heights; each one fades out at its own lower edge. */
+  .portraits {
+    position: relative; height: clamp(400px, 70svh, 680px); overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 88%, transparent 100%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect;
+
+  }
+  .portraits > a { position: absolute; inset: 0; container-type: size; --s: min(100cqh / 680, 50cqw / var(--reach)); transition: opacity var(--mid) var(--ease); }
+  .portraits > a[data-on='false'] { opacity: 0; pointer-events: none; }
+  .portraits :global(img) { position: absolute; max-width: none; width: calc(var(--w) * var(--s)); height: auto; left: calc(50cqw - var(--fx) * var(--s)); top: calc(4cqh + (var(--hair) - var(--fy)) * var(--s));
+    /* each bust fades out at its own lower edge (no hard cut), whatever its length */
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+  figcaption { display: grid; padding-bottom: 24px; }
+  .caption { grid-area: 1 / 1; display: grid; gap: 8px; align-content: start; transition: opacity var(--mid) var(--ease); }
+  .caption[data-on='false'] { opacity: 0; pointer-events: none; }
+  .big-name { font-family: var(--serif); font-size: clamp(48px, 6vw, 88px); line-height: 1; }
+  .caption .secondary { max-width: 28ch; font-size: 16px; line-height: 24px; }
+
+  @media (max-width: 960px) {
+    .party { grid-template-columns: 1fr; gap: 24px; }
+    .party-menu { padding: 8px; overflow-x: auto; }
+    .party-menu ol { grid-auto-flow: column; grid-auto-columns: max-content; gap: 4px; }
+    .member { grid-template-columns: 44px; padding: 4px; gap: 0; }
+    .member-name, .member-no { display: none; }
+    .ptr::before { display: none; }
+    .member[data-on] .face { box-shadow: 0 0 0 2px var(--accent); }
+    .face { width: 44px; height: 44px; }
+    .party-stage { grid-template-columns: 1fr; gap: 12px; }
+    .portraits { height: min(60svh, 86vw); }
+    figcaption { padding: 0; }
+  }
+  /* print: all seven side by side, same scale, faces on one line, names underneath */
+  @media print {
+    .party { grid-template-columns: 1fr; padding-top: 6mm; }
+    .party-menu { display: none; }
+    .party-stage { grid-template-columns: 1fr; gap: 3mm; }
+    .portraits { display: flex; gap: 3mm; height: 80mm; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .portraits :global(img) { -webkit-mask-image: none; mask-image: none; }
+    .portraits > a, .portraits > a[data-on='false'] { position: relative; inset: auto; flex: 1 1 0; height: 100%; opacity: 1; translate: none; overflow: hidden; border-radius: 3mm; background: #f1f1f4; }
+    figcaption { display: flex; gap: 3mm; padding: 0; }
+    .caption, .caption[data-on='false'] { flex: 1 1 0; opacity: 1; grid-area: auto; }
+    .caption .mono, .caption .secondary { display: none; }
+    .big-name { font-family: var(--sans); font-size: 10pt; text-align: center; }
+  }
+</style>

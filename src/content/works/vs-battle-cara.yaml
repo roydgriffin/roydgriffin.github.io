@@ -1,0 +1,6 @@
+title: { en: "Cara, battle poses", de: "Cara, Kampfposen" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 35
+stages:
+  - { kind: final, image: ../../assets/art/vs-battle/cara-poses.webp }

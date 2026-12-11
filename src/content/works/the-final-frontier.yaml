@@ -1,0 +1,24 @@
+title: { en: "The Final Frontier", de: "The Final Frontier" }
+context: titan
+sets: [casino]
+order: 10
+display: game
+hue: 260
+cover: ../../assets/art/the-final-frontier/banner.webp
+screens:
+  - { image: ../../assets/art/the-final-frontier/screen.webp, label: { en: "Base game", de: "Basisspiel" } }
+tagline: { en: "A cartoon adventure inspired by the sci-fi classics.", de: "Ein Cartoon-Abenteuer, inspiriert von den Sci-Fi-Klassikern." }
+caption:
+  en: "Logo, reels, symbols and the character win animations."
+  de: "Logo, Walzen, Symbole und die Gewinnanimationen der Figuren."
+tools: [Photoshop, After Effects]
+stages:
+  - { kind: animation, tier: high, image: ../../assets/art/the-final-frontier/anim-lion.webp, video: fifr-lion, label: { en: "Lion", de: "Löwe" } }
+  - { kind: animation, tier: high, image: ../../assets/art/the-final-frontier/anim-fox.webp, video: fifr-fox, label: { en: "Lynx", de: "Luchsin" } }
+  - { kind: animation, tier: high, image: ../../assets/art/the-final-frontier/anim-bird.webp, video: fifr-bird, label: { en: "Kiwi", de: "Kiwivogel" } }
+  - { kind: final, tier: mid, image: ../../assets/art/the-final-frontier/sym-flower.webp, label: { en: "Star flower", de: "Sternblume" } }
+  - { kind: final, tier: mid, image: ../../assets/art/the-final-frontier/sym-crystal.webp, label: { en: "Crystal", de: "Kristall" } }
+  - { kind: final, tier: low, image: ../../assets/art/the-final-frontier/sym-r1.webp, label: { en: "Melon", de: "Melone" } }
+  - { kind: final, tier: low, image: ../../assets/art/the-final-frontier/sym-r2.webp, label: { en: "Plum", de: "Pflaume" } }
+  - { kind: final, tier: low, image: ../../assets/art/the-final-frontier/sym-r3.webp, label: { en: "Orange", de: "Orange" } }
+  - { kind: final, tier: low, image: ../../assets/art/the-final-frontier/sym-r4.webp, label: { en: "Cherries", de: "Kirschen" } }

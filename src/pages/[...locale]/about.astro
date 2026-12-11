@@ -1,0 +1,179 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Slices from '../../components/Slices.astro';
+import { Image } from 'astro:assets';
+import Materia from '../../components/Materia.astro';
+import { localePaths, pdfHref } from '../../lib/paths';
+import { t, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+import { MATERIA } from '../../lib/materia';
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'About',
+    role: 'Graphic designer and game artist · Wien',
+    lead: '2D artist from Vienna. 19 years of graphic design for casino games at Titan Gaming; on the side he works on his passion project, his own RPG.',
+    me: 'About me',
+    facts: [['Experience', '19 years of graphic design'], ['Last studio', 'Titan Gaming, 2007 – 2026'], ['Own project', 'Valiant Souls, an RPG'], ['Tools', 'Photoshop · Clip Studio Paint · After Effects · Cubase · RPG Maker']],
+    pdfs: 'Portfolio as PDF',
+    photoAlt: 'Mario Posch, portrait',
+    bio: "I'm Mario, a graphic artist from Vienna. After my training I spent 19 years at Titan Gaming designing and animating graphics for casino games: symbols, logos, fonts, interfaces, animations and, on several games, the music too. In my free time I'm making Valiant Souls, an RPG where a friend and I do everything together, from the story to the soundtrack.",
+    exp: 'Experience', edu: 'Education', langs: 'Languages',
+    jobs: [{ when: '2007 – 2026', what: 'Graphic artist · Titan Gaming GmbH, Laxenburg',
+      points: ['Game symbols, logos, fonts, interfaces and buttons', 'Symbol animations and animation sequences', 'Graphic packages prepared for integration into the game software', 'Music and sound effects for selected games', 'Several games delivered end to end: art, animation and music', 'Style guide and art direction for a large project with several artists', 'Market and trend research at ICE London and G2E Las Vegas'] }],
+    school: [{ when: '2003 – 2005', what: 'College, HTL Malerschule Baden', note: '4 semesters' }, { when: '1999 – 2003', what: 'Painting and design, HTL Malerschule Baden', note: 'Final exam passed with good results' }],
+    languages: [['German', 'native'], ['English', 'very good'], ['Japanese', 'basic']],
+  },
+  de: {
+    title: 'Über mich',
+    role: 'Grafikdesigner und Game Artist · Wien',
+    lead: '2D-Artist aus Wien. 19 Jahre Grafikdesign für Casinospiele bei Titan Gaming; nebenbei arbeitet er an seinem Herzensprojekt, seinem eigenen RPG.',
+    me: 'Über mich',
+    facts: [['Erfahrung', '19 Jahre Grafikdesign'], ['Zuletzt', 'Titan Gaming, 2007 – 2026'], ['Eigenes Projekt', 'Valiant Souls, ein RPG'], ['Tools', 'Photoshop · Clip Studio Paint · After Effects · Cubase · RPG Maker']],
+    pdfs: 'Portfolio als PDF',
+    photoAlt: 'Mario Posch, Porträt',
+    bio: 'Ich bin Mario, Grafiker aus Wien. Nach meiner Ausbildung habe ich 19 Jahre bei Titan Gaming Grafiken für Casinospiele gestaltet und animiert: Symbole, Logos, Schriften, Interfaces, Animationen und bei mehreren Spielen auch die Musik. In meiner Freizeit entsteht Valiant Souls, ein RPG, bei dem ich mit einem Freund gemeinsam alles von der Story bis zum Soundtrack mache.',
+    exp: 'Berufserfahrung', edu: 'Ausbildung', langs: 'Sprachen',
+    jobs: [{ when: '2007 – 2026', what: 'Grafiker · Titan Gaming GmbH, Laxenburg',
+      points: ['Spielsymbole, Logos, Schriften, Interfaces und Buttons', 'Symbolanimationen und Animationssequenzen', 'Aufbereitung der Grafikpakete für die Spielesoftware', 'Musik und Soundeffekte für ausgewählte Spiele', 'Mehrere Spiele eigenständig als Gesamtpaket umgesetzt: Grafik, Animation und Musik', 'Stil- und Designvorgabe bei einem Großprojekt mit mehreren Grafikern', 'Markt- und Trendrecherche auf der ICE London und G2E Las Vegas'] }],
+    school: [{ when: '2003 – 2005', what: 'Kolleg, HTL Malerschule Baden', note: '4 Semester' }, { when: '1999 – 2003', what: 'Fachschule für Malerei und Gestaltung, HTL Malerschule Baden', note: 'Abschlussprüfung mit gutem Erfolg' }],
+    languages: [['Deutsch', 'Muttersprache'], ['Englisch', 'sehr gut'], ['Japanisch', 'Grundkenntnisse']],
+  },
+}[lang];
+
+const pdfs = [
+  ['Casino', 'casino'],
+  ['Illustration', 'illustration'],
+  ['Valiant-Souls', 'valiant-souls'],
+] as const;
+
+// cover: his pencil, as light lines on the dark page
+const art = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/{ill-more,vs-sketch,about}/*.webp', { eager: true });
+const a = (path: string) => art[`../../assets/art/${path}.webp`].default;
+// cover: his pencil, as light lines on the dark page
+const sketches = [
+  { src: a('ill-more/cast-side'), pos: '30% 30%', phone: false },
+  { src: a('vs-sketch/lynne-emotions'), pos: '40% 30%' },
+  { src: a('ill-more/isaac'), pos: '50% 25%' },
+  { src: a('ill-more/one-piece-1'), pos: '60% 20%', phone: false },
+];
+const photo = a('about/ryo');
+
+---
+<Base lang={lang} title={c.title} current="about">
+  <Cover materia="about" eyebrow={c.role} title={SITE.name} lead={c.lead} serif facts={c.facts}>
+    <Slices slot="art" images={sketches} ink />
+    <Fragment slot="actions">
+      <a class="btn btn-primary js-mail" data-u={SITE.emailUser} data-d={SITE.emailDomain} href="#contact">Email</a>
+    </Fragment>
+  </Cover>
+
+  <section class="chapter band">
+    <div class="wrap bio-grid">
+      <figure class="photo">
+        <Image src={photo} alt={c.photoAlt} widths={[400, 640, 960]} sizes="(min-width: 861px) 34vw, 100vw" format="webp" />
+      </figure>
+      <div class="bio-text">
+        <h2 class="section-title">{c.me}</h2>
+        <p class="bio">{c.bio}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter band">
+    <div class="wrap chapter-head"><h2 class="section-title">{c.exp}</h2></div>
+    <div class="wrap chapter-body">
+      {c.jobs.map((j) => (
+        <div class="row">
+          <span class="when mono">{j.when}</span>
+          <div><h3>{j.what}</h3><ul class="points">{j.points.map((p) => <li>{p}</li>)}</ul></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="chapter band">
+    <div class="wrap two">
+      <div>
+        <h2 class="section-title">{c.edu}</h2>
+        <div class="chapter-body">
+          {c.school.map((s) => (
+            <div class="row"><span class="when mono">{s.when}</span><div><h3>{s.what}</h3><p class="note">{s.note}</p></div></div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h2 class="section-title">{c.langs}</h2>
+        <div class="chapter-body">
+          {c.languages.map(([l, v]) => (<div class="row"><span class="when mono">{v}</span><h3>{l}</h3></div>))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter band contact" id="contact" data-tinted style={`--h: ${MATERIA.about.h}`}>
+    <div class="wrap chapter-head">
+      <h2 class="section-title">{t(lang, 'home.contactTitle')}</h2>
+      <p class="secondary">{t(lang, 'home.contactText')}</p>
+    </div>
+    <div class="wrap chapter-body contact-body">
+      <div class="contact-actions">
+        <a class="btn btn-primary js-mail" data-u={SITE.emailUser} data-d={SITE.emailDomain} data-show href="#contact">Email</a>
+      </div>
+      <div class="pdfs">
+        <p class="mono muted">{c.pdfs}</p>
+        <ul>
+          {pdfs.map(([file, key]) => (
+            <li><a class="pdf" href={pdfHref(file, lang)} download>
+              <Materia kind={key} size={28} />
+              <span>{t(lang, `nav.${key}`)}</span>
+              <span class="mono muted">PDF ↓</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* About me: his photo in the left column, title and bio beside it */
+  .bio-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(40px, 6vw, 96px); align-items: center; }
+  .photo { margin: 0; border-radius: var(--r-card); overflow: hidden; box-shadow: 0 0 0 1px var(--line); aspect-ratio: 4 / 5; max-width: 460px; }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .bio-text { display: grid; gap: 24px; align-content: center; }
+  .bio { font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; max-width: 34ch; color: var(--text); }
+
+  .row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding-block: 20px; border-top: 1px solid var(--line); }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .when { color: var(--text-3); padding-top: 3px; }
+  .points { margin: 12px 0 0; padding-left: 18px; color: var(--text-2); font-size: 15px; line-height: 24px; columns: 2; column-gap: 48px; }
+  .points li { break-inside: avoid; margin-bottom: 4px; }
+  .note { color: var(--text-2); font-size: 15px; margin-top: 4px; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 48px 80px; }
+  .two .row { grid-template-columns: 160px minmax(0, 1fr); }
+
+  .contact-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 48px; align-items: start; }
+  .contact-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pdfs { display: grid; gap: 12px; }
+  .pdfs ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .pdf { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding-block: 14px; border-top: 1px solid var(--line); font-size: 17px; transition: color var(--fast) var(--ease); }
+  .pdfs li:last-child .pdf { border-bottom: 1px solid var(--line); }
+  .pdf:hover { color: #fff; }
+  .pdf:hover .mono { color: var(--text); }
+
+  @media (max-width: 860px) {
+    .two, .contact-body, .bio-grid { grid-template-columns: 1fr; }
+    .photo { max-width: 360px; }
+    .points { columns: 1; }
+  }
+  @media (max-width: 640px) { .row, .two .row { grid-template-columns: 1fr; gap: 4px; } }
+  @media print {
+    .chapter { padding-block: 6mm; }
+    .contact { display: none; }
+  }
+</style>

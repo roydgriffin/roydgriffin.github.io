@@ -1,0 +1,6 @@
+title: { en: "Yo, battle poses", de: "Yo, Kampfposen" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 34
+stages:
+  - { kind: final, image: ../../assets/art/vs-battle/yo-poses.webp }

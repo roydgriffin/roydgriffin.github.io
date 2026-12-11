@@ -1,0 +1,38 @@
+{
+  "name": "mario-posch-portfolio",
+  "version": "1.0.0",
+  "description": "Portfolio of Mario Posch - graphic designer, game artist, animator",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "pdf": "node scripts/export-pdf.mjs",
+    "art": "node scripts/import-art.mjs",
+    "media": "node scripts/import-media.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "astro": "^7.5.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "photoswipe": "^5.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "private": true
+}

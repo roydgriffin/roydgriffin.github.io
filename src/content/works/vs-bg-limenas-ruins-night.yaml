@@ -1,0 +1,10 @@
+title: { en: "Limenas ruins at night", de: "Ruinen von Limenas bei Nacht" }
+context: valiant-souls
+sets: [home, valiant-souls]
+order: 40
+stages:
+  - { kind: final, image: ../../assets/art/vs-bg/limenas-ruins-night.webp }
+caption:
+  en: "Battle background."
+  de: "Kampfhintergrund."
+tools: [Clip Studio Paint]

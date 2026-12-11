@@ -1,0 +1,85 @@
+---
+// Justified rows: pictures in their given order, split into rows of similar height (linear partition on the
+// aspect ratios). Inside a row every picture has the same height and the row fills the full width:
+// no ragged column ends, no holes. Each picture keeps its own background (nothing cropped or keyed).
+// One flex-wrap list; the row breaks are <li> markers, one set for desktop and one for phones
+// (flex-grow = aspect ratio, basis 0 → every item in a line gets exactly the same height).
+import { Image, getImage } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import type { Work } from '../lib/works';
+
+interface Props { works: Work[]; lang: Lang; /** target row height at ~1260px width */ rowHeight?: number }
+const { works, lang, rowHeight = 340 } = Astro.props;
+const WIDTH = 1260;
+
+const items = await Promise.all(works.map(async (w) => {
+  const img = w.data.stages[0].image;
+  return { w, img, ar: img.width / img.height, full: (await getImage({ src: img, format: 'webp', quality: 90 })).src };
+}));
+
+// linear partition: k rows with sums of aspect ratios as even as possible (order kept)
+const total = items.reduce((a, b) => a + b.ar, 0);
+const rowsFor = (h: number, width: number) => Math.max(1, Math.min(items.length, Math.round((total * h) / width)));
+function partition(ars: number[], k: number): number[][] {
+  const n = ars.length, pre = [0];
+  ars.forEach((a) => pre.push(pre.at(-1)! + a));
+  const cost = (i: number, j: number) => (pre[j] - pre[i] - total / k) ** 2;
+  const dp = Array.from({ length: k + 1 }, () => Array(n + 1).fill(Infinity));
+  const cut = Array.from({ length: k + 1 }, () => Array(n + 1).fill(0));
+  dp[0][0] = 0;
+  for (let r = 1; r <= k; r++) for (let j = 1; j <= n; j++) for (let i = r - 1; i < j; i++) {
+    const c = dp[r - 1][i] + cost(i, j);
+    if (c < dp[r][j]) { dp[r][j] = c; cut[r][j] = i; }
+  }
+  const rows: number[][] = [];
+  for (let r = k, j = n; r > 0; r--) { const i = cut[r][j]; rows.unshift([...Array(j - i).keys()].map((x) => x + i)); j = i; }
+  return rows;
+}
+const ars = items.map((i) => i.ar);
+const ends = (rows: number[][]) => new Set(rows.slice(0, -1).map((r) => r.at(-1)!));
+const deskRows = partition(ars, rowsFor(rowHeight, WIDTH));
+const deskEnd = ends(deskRows);
+const phoneEnd = ends(partition(ars, rowsFor(200, 358))); // phones: ~2 per row, big enough to read
+const rowShare = new Map(deskRows.flatMap((r) => r.map((i) => [i, ars[i] / r.reduce((a, j) => a + ars[j], 0)] as const)));
+---
+<ul class="jrows" data-gallery>
+  {items.map(({ w, img, ar, full }, i) => (
+    <>
+      <li style={`flex-grow: ${ar.toFixed(4)}`}>
+        <a href={full} data-pswp-width={img.width} data-pswp-height={img.height} style={`aspect-ratio: ${img.width} / ${img.height}`}>
+          <Image src={img} alt={w.data.title[lang]} widths={[480, 800, 1200, 1600].filter((x) => x <= img.width * 1.5)} sizes={`(min-width: 640px) ${Math.round(rowShare.get(i)! * 100)}vw, 60vw`} format="webp" />
+        </a>
+        <p class="mono">{w.data.title[lang]}</p>
+      </li>
+      {(deskEnd.has(i) || phoneEnd.has(i)) && <li class="br" data-desk={deskEnd.has(i) ? '' : undefined} data-phone={phoneEnd.has(i) ? '' : undefined} aria-hidden="true" />}
+    </>
+  ))}
+</ul>
+
+<script>
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+</script>
+
+<style>
+  .jrows { list-style: none; margin: 0 0 -24px; padding: 0; display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+  .jrows > li:not(.br) { flex-basis: 0; min-width: 0; display: grid; gap: 8px; align-content: start; margin-bottom: 24px; break-inside: avoid; }
+  .br { flex-basis: 100%; height: 0; margin: 0; }
+  .br:not([data-desk]) { display: none; }
+  .jrows a { display: block; border-radius: var(--r); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .jrows :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .jrows p { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 640px) {
+    .jrows { column-gap: 12px; margin-bottom: -16px; }
+    .jrows > li:not(.br) { margin-bottom: 16px; }
+    .br[data-phone] { display: block; }
+    .br:not([data-phone]) { display: none; }
+  }
+  @media print {
+    .jrows { column-gap: 3mm; margin-bottom: 0; }
+    .jrows > li:not(.br) { margin-bottom: 5mm; }
+    .br[data-desk] { display: block !important; }
+    .br:not([data-desk]) { display: none !important; }
+    .jrows a { box-shadow: none; }
+  }
+</style>

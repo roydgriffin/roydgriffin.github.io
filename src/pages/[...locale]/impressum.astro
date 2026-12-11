@@ -1,0 +1,94 @@
+---
+// Impressum (Offenlegung, Austrian MedienG § 25, small personal website: name, place of residence, purpose)
+// and privacy notice (GDPR). Same structure as an already reviewed personal site, with Mario's details.
+// The site shows no street address. If one is ever needed (e.g. for § 5 ECG), add it to SITE in src/site.ts.
+import Base from '../../layouts/Base.astro';
+import { localePaths } from '../../lib/paths';
+import { t, type Lang } from '../../i18n/ui';
+import { SITE } from '../../site';
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props as { lang: Lang };
+const c = {
+  de: {
+    lead: 'Offenlegung gemäß § 25 Mediengesetz.',
+    owner: 'Medieninhaber & Herausgeber',
+    job: 'Grafiker, Designer, Illustrator und Animator',
+    country: 'Österreich',
+    contact: 'Kontakt',
+    line: 'Blattlinie',
+    lineText: 'Diese Website ist ein persönliches Portfolio zur Präsentation eigener Arbeiten (Grafikdesign, Spielgrafik, Illustration und Animation), Fähigkeiten und beruflicher Erfahrungen. Sie dient der persönlichen Darstellung und verfolgt keine unmittelbaren kommerziellen Interessen.',
+    rights: 'Rechte an den Werken',
+    rightsText: 'Alle Werke © Mario Posch, sofern nicht anders angegeben. Die Casino-Grafiken entstanden für Titan Gaming GmbH; alle Spiele und Grafiken © Titan Gaming GmbH · © Merkur Gaming. Fan-Art zeigt Figuren, deren Rechte bei den jeweiligen Rechteinhabern liegen.',
+    privacy: 'Datenschutz',
+    p: [
+      ['1. Verantwortlicher', null],
+      ['2. Hosting (GitHub Pages)', 'Diese Website wird bei GitHub Inc. (USA) gehostet. Wenn Sie diese Website aufrufen, erfasst GitHub automatisch Informationen in sogenannten Server-Logfiles (IP-Adresse, Browser, Zeitstempel). Dies ist technisch notwendig, um die Sicherheit und Stabilität der Website zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO).'],
+      ['3. Cookies und Tracking', 'Auf dieser Website werden keine Cookies und keine Analyse-, Tracking- oder Werbedienste eingesetzt. Schriften und alle Inhalte werden von derselben Adresse geladen, es werden keine Daten an Dritte übertragen. Links zu anderen Websites (z. B. itch.io) öffnen deren Seite erst, wenn Sie darauf klicken.'],
+      ['4. Ihre Rechte', 'Ihnen stehen grundsätzlich die Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch zu. Bitte kontaktieren Sie mich dazu per E-Mail. Sie können sich außerdem bei der Datenschutzbehörde (dsb.gv.at) beschweren.'],
+    ],
+    asOf: 'Stand: Dezember 2026',
+  },
+  en: {
+    lead: 'Disclosure under § 25 of the Austrian Media Act (Mediengesetz).',
+    owner: 'Owner & publisher',
+    job: 'Graphic artist, designer, illustrator and animator',
+    country: 'Austria',
+    contact: 'Contact',
+    line: 'Purpose of this site',
+    lineText: 'This website is a personal portfolio presenting my own work (graphic design, game art, illustration and animation), skills and professional experience. It serves as a personal presentation and has no direct commercial purpose.',
+    rights: 'Rights to the works',
+    rightsText: 'All works © Mario Posch unless stated otherwise. The casino artwork was created for Titan Gaming GmbH; all games and artwork © Titan Gaming GmbH · © Merkur Gaming. Fan art shows characters whose rights belong to their respective owners.',
+    privacy: 'Privacy',
+    p: [
+      ['1. Controller', null],
+      ['2. Hosting (GitHub Pages)', 'This website is hosted by GitHub Inc. (USA). When you visit it, GitHub automatically records information in server log files (IP address, browser, time). This is technically necessary for the security and stability of the website (Art. 6(1)(f) GDPR).'],
+      ['3. Cookies and tracking', 'This website uses no cookies and no analytics, tracking or advertising services. Fonts and all content are loaded from the same address; no data is passed on to third parties. Links to other websites (e.g. itch.io) only open their page when you click them.'],
+      ['4. Your rights', 'You have the right to access, rectification, erasure, restriction of processing, data portability and objection. Please contact me by email. You can also lodge a complaint with the Austrian Data Protection Authority (dsb.gv.at).'],
+    ],
+    asOf: 'As of December 2026',
+  },
+}[lang];
+---
+<Base lang={lang} title={t(lang, 'footer.impressum')} noindex>
+  <div class="wrap imp">
+    <h1>{t(lang, 'footer.impressum')}</h1>
+    <p class="muted">{c.lead}</p>
+
+    <section>
+      <h2>{c.owner}</h2>
+      <p>{SITE.name}<br />{c.job}<br />{SITE.city}, {c.country}</p>
+    </section>
+    <section>
+      <h2>{c.contact}</h2>
+      <p>E-Mail: <a class="js-mail" data-u={SITE.emailUser} data-d={SITE.emailDomain} data-show href="#">E-Mail</a></p>
+    </section>
+    <section>
+      <h2>{c.line}</h2>
+      <p>{c.lineText}</p>
+    </section>
+    <section>
+      <h2>{c.rights}</h2>
+      <p>{c.rightsText}</p>
+    </section>
+
+    <h1 class="h-privacy">{c.privacy}</h1>
+    {c.p.map(([h, text]) => (
+      <section>
+        <h2>{h}</h2>
+        {text ? <p>{text}</p> : (
+          <p>{SITE.name}<br />{SITE.city}, {c.country}<br />E-Mail: <a class="js-mail" data-u={SITE.emailUser} data-d={SITE.emailDomain} data-show href="#">E-Mail</a></p>
+        )}
+      </section>
+    ))}
+    <p class="muted">{c.asOf}</p>
+  </div>
+</Base>
+<style>
+  .imp { max-width: 44rem; padding-block: 6rem; display: grid; gap: 1.5rem; }
+  h1 { font-size: 48px; }
+  .h-privacy { margin-top: 2rem; font-size: 36px; }
+  section { display: grid; gap: 0.5rem; }
+  h2 { font-family: var(--sans); font-size: 16px; font-weight: 600; color: var(--text); }
+  p { color: var(--text-2); line-height: 1.6; }
+  .muted { color: var(--text-3); font-size: 15px; }
+</style>

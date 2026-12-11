@@ -1,0 +1,7 @@
+title: { en: "Fated 5, manga page", de: "Fated 5, Mangaseite" }
+context: personal
+sets: [illustration]
+order: 67
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/vienna-story.webp }

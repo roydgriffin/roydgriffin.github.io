@@ -1,0 +1,6 @@
+title: { en: "Spell effects, storyboard", de: "Zaubereffekte, Storyboard" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 63
+stages:
+  - { kind: final, image: ../../assets/art/vs-misc/spell-storyboard.webp }

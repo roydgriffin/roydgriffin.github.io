@@ -1,0 +1,17 @@
+title: { en: "Pokésaurs", de: "Pokésaurs" }
+context: fanart
+fandom: Pokémon
+sets: [home, illustration]
+order: 20
+display: feature
+hue: 85
+transition: wipe
+stages:
+  - { kind: idea, image: ../../assets/art/pokesaurs/1-concept.webp, label: { en: "Thumbnail", de: "Thumbnail" } }
+  - { kind: sketch, image: ../../assets/art/pokesaurs/2-sketch.webp }
+  - { kind: lineart, image: ../../assets/art/pokesaurs/3-lines.webp }
+  - { kind: final, image: ../../assets/art/pokesaurs/4-final.webp }
+caption:
+  en: "Fossil Pokémon as they might have lived in prehistoric times, from thumbnail to final image."
+  de: "Fossile Pokémon, wie sie in der Urzeit gelebt haben könnten, vom Thumbnail bis zum fertigen Bild."
+tools: [Clip Studio Paint]

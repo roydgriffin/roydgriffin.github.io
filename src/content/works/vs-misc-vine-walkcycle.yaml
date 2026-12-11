@@ -1,0 +1,6 @@
+title: { en: "Vine, walk cycle", de: "Vine, Laufzyklus" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 66
+stages:
+  - { kind: final, image: ../../assets/art/vs-misc/vine-walkcycle.webp }

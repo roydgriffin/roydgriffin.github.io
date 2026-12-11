@@ -1,0 +1,6 @@
+title: { en: "Inventor, headshot", de: "Erfinder, Porträt" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 61
+stages:
+  - { kind: final, image: ../../assets/art/vs-misc/inventor.webp }

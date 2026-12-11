@@ -1,0 +1,47 @@
+/* Direction: patient, handmade, quietly nostalgic.
+   World: pencil on paper at a night desk × a late-90s JRPG menu.
+   Ink-dark neutrals, one mako-green accent, flat menu windows, the ▸ pointer as signature. */
+:root {
+  /* ink ramp */
+  --bg-deep: #07080d;
+  --bg: #0b0d14;
+  --surface: #11141c;
+  --raised: #1a1e28;
+  --line: rgb(238 240 245 / 0.08);
+  --line-strong: rgb(238 240 245 / 0.16);
+
+  /* three text roles */
+  --text: #eef0f5;
+  --text-2: #a3a9b8;
+  --text-3: #7a8296;
+
+  /* one accent: mako green. Selection, pointer, progress. Nothing else. */
+  --accent: #5fe0a8;
+  --accent-ink: #062016;
+
+  /* menu window: one deep blue, flat, double rule */
+  --win-top: #16225a;
+  --win-bot: #0e1844;
+  --win-rule: rgb(214 222 255 / 0.55);
+  --win-inner: #050816;
+  --win-text-2: rgb(238 240 245 / 0.74);
+
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --r-sm: 6px;
+  --r: 10px;
+  --r-card: 14px;
+
+  --gutter: clamp(20px, 4vw, 48px);
+  --maxw: 1360px;
+  /* the whole page never gets wider than 16:9 of the window height (min 1440px): ultrawide screens get a centred frame */
+  --frame: max(1440px, calc(100svh * 16 / 9));
+  --header-h: 64px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 150ms;
+  --mid: 200ms;
+  --slow: 400ms;
+}

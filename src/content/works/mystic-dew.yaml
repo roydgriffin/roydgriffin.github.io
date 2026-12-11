@@ -1,0 +1,22 @@
+title: { en: "Mystic Dew", de: "Mystic Dew" }
+context: titan
+sets: [casino]
+order: 30
+display: game
+hue: 190
+cover: ../../assets/art/mystic-dew/banner.webp
+screens:
+  - { image: ../../assets/art/mystic-dew/screen.webp, label: { en: "Base game", de: "Basisspiel" } }
+  - { image: ../../assets/art/mystic-dew/screen-free-games.webp, label: { en: "Free games", de: "Freispiele" } }
+tagline: { en: "Collecting golden dewdrops in the realm of elves and dwarves.", de: "Goldene Tautropfen sammeln im Reich der Elfen und Zwerge." }
+caption:
+  en: "Elemental spirits as high-pay symbols, the wild and the free-games look."
+  de: "Elementargeister als Hochgewinn-Symbole, das Wild und der Freispiel-Look."
+tools: [Photoshop]
+stages:
+  - { kind: final, tier: high, image: ../../assets/art/mystic-dew/elf.webp, label: { en: "Elf", de: "Elfe" } }
+  - { kind: final, tier: high, image: ../../assets/art/mystic-dew/undine.webp, label: { en: "Undine", de: "Undine" } }
+  - { kind: final, tier: high, image: ../../assets/art/mystic-dew/sylphe.webp, label: { en: "Sylph", de: "Sylphe" } }
+  - { kind: final, tier: mid, image: ../../assets/art/mystic-dew/salamander.webp, label: { en: "Salamander", de: "Salamander" } }
+  - { kind: final, tier: mid, image: ../../assets/art/mystic-dew/gnome.webp, label: { en: "Gnome", de: "Gnom" } }
+  - { kind: final, tier: mid, image: ../../assets/art/mystic-dew/wild.webp, label: { en: "Wild", de: "Wild" } }

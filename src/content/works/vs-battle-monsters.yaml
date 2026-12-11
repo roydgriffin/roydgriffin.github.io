@@ -1,0 +1,6 @@
+title: { en: "Monster line-up", de: "Monster-Aufstellung" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 30
+stages:
+  - { kind: final, image: ../../assets/art/vs-battle/monsters.webp }

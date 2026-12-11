@@ -1,0 +1,100 @@
+---
+// Autoplaying, muted AE loop. Lazy: nothing downloads until it scrolls near the viewport.
+// Alpha loops: Safari gets HEVC-alpha (.alpha.mp4), everyone else VP9-alpha (.alpha.webm).
+import { asset } from '../lib/paths';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { name: string; alpha?: boolean; title: string; lang: Lang; ratio?: string; play?: 'auto' | 'hover' }
+const { name, alpha = false, title, lang, ratio = '16 / 9', play = 'auto' } = Astro.props;
+const v = (ext: string) => asset(`video/${name}.${ext}`);
+---
+<div class="loop" style={`aspect-ratio:${ratio}`} data-play={play}>
+  <video
+    class="loop-video"
+    muted loop playsinline preload="none"
+    poster={v('jpg')}
+    aria-label={title}
+    data-loop
+    data-mode={play}
+    data-alpha={alpha ? '' : undefined}
+    data-mp4={v(alpha ? 'alpha.mp4' : 'mp4')}
+    data-webm={v(alpha ? 'alpha.webm' : 'webm')}
+  ></video>
+  <button type="button" class="loop-play" hidden={play === 'auto'} aria-label={t(lang, 'video.play')}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+  </button>
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+
+  function load(video: HTMLVideoElement) {
+    if (video.dataset.loaded) return;
+    video.dataset.loaded = '1';
+    const alpha = video.dataset.alpha !== undefined;
+    const sources: [string, string][] = alpha
+      ? isSafari
+        ? [[video.dataset.mp4!, 'video/mp4; codecs="hvc1"']]
+        : [[video.dataset.webm!, 'video/webm']]
+      : [[video.dataset.webm!, 'video/webm'], [video.dataset.mp4!, 'video/mp4']];
+    for (const [src, type] of sources) {
+      const s = document.createElement('source');
+      s.src = src; s.type = type;
+      video.append(s);
+    }
+    video.load();
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const video = e.target as HTMLVideoElement;
+        const hover = video.dataset.mode === 'hover';
+        if (e.isIntersecting) {
+          load(video);
+          if (!reduce && !hover) video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
+
+  document.querySelectorAll<HTMLVideoElement>('video[data-loop]').forEach((video) => {
+    io.observe(video);
+    const box = video.parentElement!;
+    const btn = box.querySelector<HTMLButtonElement>('.loop-play')!;
+    const toggle = () => {
+      load(video);
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    };
+    video.addEventListener('play', () => box.setAttribute('data-playing', ''));
+    video.addEventListener('pause', () => box.removeAttribute('data-playing'));
+
+    if (video.dataset.mode === 'hover') {
+      // mouse: play while hovered. Touch / keyboard: the button toggles.
+      box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { load(video); video.play().catch(() => {}); } });
+      box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') video.pause(); });
+      btn.addEventListener('click', toggle);
+    } else if (reduce) {
+      btn.hidden = false;
+      btn.addEventListener('click', toggle);
+    }
+  });
+</script>
+
+<style>
+  .loop { position: relative; border-radius: var(--r-card); overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .loop-video { width: 100%; height: 100%; object-fit: cover; }
+  .loop[data-play='hover'][data-playing] .loop-play { opacity: 0; }
+  .loop-play {
+    transition: opacity var(--fast) var(--ease);
+    position: absolute; left: 12px; bottom: 12px;
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border-radius: var(--r); border: 1px solid var(--line-strong);
+    background: rgb(11 13 20 / 0.72); color: var(--text); cursor: pointer;
+  }
+</style>

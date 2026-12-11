@@ -1,0 +1,173 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import '../styles/print.css';
+import { SITE } from '../site';
+import Materia from '../components/Materia.astro';
+import { t, type Lang } from '../i18n/ui';
+import { href, switchLang } from '../lib/paths';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  current?: 'home' | 'casino' | 'illustration' | 'valiant-souls' | 'about';
+}
+const { lang, title, description = t(lang, 'hero.lead'), noindex = false, current } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${t(lang, 'role')}`;
+const other: Lang = lang === 'en' ? 'de' : 'en';
+const nav = [
+  { key: 'casino', label: t(lang, 'nav.casino') },
+  { key: 'illustration', label: t(lang, 'nav.illustration') },
+  { key: 'valiant-souls', label: t(lang, 'nav.valiant-souls') },
+  { key: 'about', label: t(lang, 'nav.about') },
+] as const;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={other} href={new URL(switchLang(Astro.url.pathname, other), Astro.site)} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b0d14" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={href('/', lang)}>{SITE.name}</a>
+
+        <nav class="nav" aria-label="Main" id="site-nav">
+          <ul>
+            {nav.map((n) => (
+              <li>
+                <a class="nav-link" href={href(n.key, lang)} aria-current={current === n.key ? 'page' : undefined}><Materia kind={n.key} size={14} />{n.label}</a>
+              </li>
+            ))}
+          </ul>
+          <a class="lang mono" href={switchLang(Astro.url.pathname, other)} hreflang={other} lang={other} aria-label={t(lang, 'lang.switch')}>
+            <span class:list={{ on: lang === 'en' }}>EN</span>
+            <span aria-hidden="true">/</span>
+            <span class:list={{ on: lang === 'de' }}>DE</span>
+          </a>
+        </nav>
+
+        <button class="menu-btn btn btn-secondary" type="button" aria-expanded="false" aria-controls="site-nav"
+                data-open={t(lang, 'nav.menu')} data-close={t(lang, 'nav.close')}>{t(lang, 'nav.menu')}</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner mono">
+        <span>© {new Date().getFullYear()} {SITE.name} · {SITE.city}</span>
+        <a class="js-mail" data-u={SITE.emailUser} data-d={SITE.emailDomain} href={href('about', lang)}>Email</a>
+        <a href={href('impressum', lang)}>{t(lang, 'footer.impressum')}</a>
+      </div>
+    </footer>
+
+    <script>
+      import Lenis from 'lenis';
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const fine = matchMedia('(pointer: fine)').matches;
+      if (fine && !reduce) {
+        const lenis = new Lenis({ lerp: 0.12, autoRaf: false, anchors: true });
+        (window as any).__lenis = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      // mobile menu: opens as a menu window
+      const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+      const nav = document.getElementById('site-nav');
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? btn.dataset.close! : btn.dataset.open!;
+        nav?.toggleAttribute('data-open', open);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && nav?.hasAttribute('data-open')) btn?.click();
+      });
+
+      // mailto assembled client-side
+      document.querySelectorAll<HTMLAnchorElement>('.js-mail').forEach((a) => {
+        const m = `${a.dataset.u}@${a.dataset.d}`;
+        a.href = `mailto:${m}`;
+        if (a.dataset.show !== undefined) a.textContent = m;
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    height: var(--header-h);
+    background: rgb(11 13 20 / 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner { display: flex; align-items: center; gap: 32px; height: 100%; }
+  .brand { font: 500 17px/1 var(--sans); letter-spacing: 0; }
+
+  .nav { margin-left: auto; display: flex; align-items: center; gap: 40px; }
+  .nav ul { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
+  /* each section has its materia: the current page's orb sits in front of its name, others show on hover */
+  .nav-link { position: relative; display: inline-flex; align-items: center; font-size: 15px; color: var(--text-2); transition: color var(--fast) var(--ease); }
+  .nav-link :global(.materia) { position: absolute; left: -22px; top: 50%; translate: 0 -50%; opacity: 0; scale: 0.7; transition: opacity var(--fast) var(--ease), scale var(--fast) var(--ease); }
+  .nav-link:hover, .nav-link[aria-current='page'] { color: var(--text); }
+  .nav-link:hover :global(.materia) { opacity: 0.7; scale: 1; }
+  .nav-link[aria-current='page'] :global(.materia) { opacity: 1; scale: 1; }
+  .lang { display: inline-flex; gap: 6px; color: var(--text-3); }
+  .lang .on { color: var(--text); }
+  .lang:hover { color: var(--text-2); }
+  .menu-btn { display: none; height: 36px; padding: 0 16px; font-size: 14px; margin-left: auto; }
+
+  @media (max-width: 860px) {
+    .menu-btn { display: inline-flex; }
+    .nav {
+      position: fixed; top: calc(var(--header-h) - 4px); right: var(--gutter);
+      width: min(280px, calc(100vw - 2 * var(--gutter)));
+      flex-direction: column; align-items: stretch; gap: 16px;
+      padding: 20px 24px 20px 40px;
+      background: linear-gradient(180deg, var(--win-top), var(--win-bot));
+      border: 1px solid var(--win-rule); border-radius: var(--r);
+      box-shadow: inset 0 0 0 1px var(--win-inner), 0 24px 48px rgb(0 0 0 / 0.5);
+      opacity: 0; visibility: hidden; translate: 0 -8px;
+      transition: opacity var(--mid) var(--ease), translate var(--mid) var(--ease), visibility var(--mid);
+    }
+    .nav[data-open] { opacity: 1; visibility: visible; translate: 0 0; }
+    .nav ul { flex-direction: column; gap: 4px; }
+    .nav-link { display: flex; padding-block: 8px; font-size: 16px; color: var(--text); }
+    .lang { padding-top: 12px; border-top: 1px solid rgb(214 222 255 / 0.2); color: var(--win-text-2); }
+  }
+
+  .site-footer { border-top: 1px solid var(--line); padding-block: 32px; color: var(--text-3); }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+  .footer-inner span { margin-right: auto; }
+  @media (max-width: 640px) { .footer-inner { gap: 16px 24px; } .footer-inner span { flex-basis: 100%; } }
+  .footer-inner a { transition: color var(--fast) var(--ease); }
+  .footer-inner a:hover { color: var(--text); }
+</style>

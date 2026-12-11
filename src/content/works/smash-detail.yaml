@@ -1,0 +1,14 @@
+title: { en: "Smash Bros. poster, detail", de: "Smash-Bros.-Poster, Detail" }
+context: fanart
+fandom: Super Smash Bros.
+sets: [home, illustration]
+order: 31
+display: compare
+hue: 250
+stages:
+  - { kind: sketch, image: ../../assets/art/smash-detail/1-sketch.webp }
+  - { kind: final, image: ../../assets/art/smash-detail/2-final.webp }
+caption:
+  en: "A close-up of the poster: drag to compare the sketch with the painting."
+  de: "Ein Ausschnitt aus dem Poster: ziehen, um Skizze und Malerei zu vergleichen."
+tools: [Clip Studio Paint]

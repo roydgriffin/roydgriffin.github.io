@@ -1,0 +1,7 @@
+title: { en: "Fallen Caleb", de: "Fallen Caleb" }
+context: personal
+sets: [illustration]
+order: 64
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/fallen-caleb.webp }

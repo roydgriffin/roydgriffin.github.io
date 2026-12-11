@@ -1,0 +1,10 @@
+title: { en: "Baarmer's grotto", de: "Baarmers Grotte" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 42
+stages:
+  - { kind: final, image: ../../assets/art/vs-bg/baarmers-grotto.webp }
+caption:
+  en: "Battle background."
+  de: "Kampfhintergrund."
+tools: [Clip Studio Paint]

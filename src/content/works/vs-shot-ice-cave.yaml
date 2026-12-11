@@ -1,0 +1,6 @@
+title: { en: "Ice cave", de: "Eishöhle" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 22
+stages:
+  - { kind: final, image: ../../assets/art/vs-shots/ice-cave.webp }

@@ -1,0 +1,8 @@
+title: { en: "One Piece crew II", de: "One-Piece-Crew II" }
+context: fanart
+fandom: One Piece
+sets: [illustration]
+order: 83
+display: wall
+stages:
+  - { kind: sketch, image: ../../assets/art/ill-more/one-piece-2.webp }

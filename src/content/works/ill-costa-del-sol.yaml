@@ -1,0 +1,8 @@
+title: { en: "Greetings from Costa del Sol", de: "Grüße aus Costa del Sol" }
+context: fanart
+fandom: Final Fantasy VII Rebirth
+sets: [illustration]
+order: 60
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/costa-del-sol.webp }

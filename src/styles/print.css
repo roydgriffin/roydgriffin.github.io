@@ -1,0 +1,55 @@
+/* Print / PDF export (npm run pdf): A4 landscape on white paper. */
+@media print {
+  @page { size: A4 landscape; margin: 12mm 14mm; }
+  :root { --bg: #fff; --surface: #fff; --text: #111; --text-2: #444; --text-3: #666; --line: #ddd; --line-strong: #ccc; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .site-header .nav, .menu-btn, .site-footer, .loop-play, .btn, .hero-caption { display: none !important; }
+  .site-header { position: static !important; background: none !important; border: 0 !important; backdrop-filter: none !important; }
+  .window { background: none !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #111 !important; }
+  .card { break-inside: avoid; }
+  .section { padding-block: 6mm; }
+}
+
+@media print {
+  /* lineup: everyone at full strength, no menu */
+  .member { opacity: 1 !important; transform: none !important; }
+  .party-menu { display: none !important; }
+  .party { grid-template-columns: 1fr !important; grid-template-areas: 'head' 'stage' !important; }
+  /* compare: both images side by side */
+  .cmp-frame { display: flex !important; gap: 3mm; aspect-ratio: auto !important; width: 100% !important; max-height: none !important; box-shadow: none !important; background: none !important; }
+  .cmp-frame img { position: static !important; flex: 1 1 0; min-width: 0; max-height: 140mm; clip-path: none !important; }
+  .cmp-frame .cmp-a { order: -1; }
+  .cmp-line, .cmp-tag, .cmp-range { display: none !important; }
+  /* sketch wall: no tilt */
+  .wall-item a { rotate: 0deg !important; box-shadow: none !important; }
+  .wall[data-pinned] { columns: 4 !important; column-gap: 6mm; }
+  .wall { margin-bottom: 0 !important; }
+  /* the sketchbook stays one piece: own page, never split across two */
+  .chapter:has(.wall[data-pinned]) { break-before: page; }
+  .wall[data-pinned] { break-inside: avoid; }
+  .wall-item { margin-bottom: 5mm; }
+}
+
+@media print {
+  .window, .window * { color: #222 !important; text-shadow: none !important; }
+  .party-head { break-after: avoid; }
+}
+
+@media print {
+  .party-stage { height: 85mm !important; }
+  .cover { min-height: 0 !important; }
+  .cover-img { opacity: 0.25; }
+  .cover h1, .cover-logline, .cover-eyebrow { color: #111 !important; }
+  .pr-frame video { display: none; }
+}
+
+@media print {
+  .party-stage { height: auto !important; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm; }
+  .member { height: auto !important; margin: 0 !important; }
+  .member img { max-height: 85mm !important; }
+  .chapter-head, .section-head { break-after: avoid; page-break-after: avoid; }
+  /* the set title + intro is the cover page: keeping it glued to the first big piece pushed it to page 2 */
+  .set-head { break-after: page; }
+  .chapter { padding-top: 10mm !important; }
+  .music, .sound { display: none !important; }
+}

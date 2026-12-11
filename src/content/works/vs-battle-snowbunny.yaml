@@ -1,0 +1,6 @@
+title: { en: "Malepu", de: "Malepu" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 32
+stages:
+  - { kind: final, image: ../../assets/art/vs-battle/snowbunny.webp }

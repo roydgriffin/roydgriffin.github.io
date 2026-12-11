@@ -1,0 +1,8 @@
+title: { en: "Your Name", de: "Your Name" }
+context: fanart
+fandom: Your Name
+sets: [illustration]
+order: 61
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/your-name.webp }

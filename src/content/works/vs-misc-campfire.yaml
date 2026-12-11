@@ -1,0 +1,6 @@
+title: { en: "Campfire, key art sketch", de: "Lagerfeuer, Key-Art-Skizze" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 68
+stages:
+  - { kind: final, image: ../../assets/art/vs-sketch/fireplace-group.webp }

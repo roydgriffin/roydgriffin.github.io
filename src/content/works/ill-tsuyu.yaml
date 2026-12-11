@@ -1,0 +1,8 @@
+title: { en: "Tsuyu", de: "Tsuyu" }
+context: fanart
+fandom: My Hero Academia
+sets: [illustration]
+order: 65
+display: wall
+stages:
+  - { kind: final, image: ../../assets/art/ill-more/tsuyu.webp }

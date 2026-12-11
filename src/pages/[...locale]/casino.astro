@@ -1,0 +1,50 @@
+---
+import SetPage from '../../components/SetPage.astro';
+import Reels from '../../components/Reels.astro';
+import { localePaths } from '../../lib/paths';
+import { worksFor } from '../../lib/works';
+import type { Lang } from '../../i18n/ui';
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props as { lang: Lang };
+const copy = {
+  en: { title: 'Casino & slots', intro: '19 years in the gaming industry: symbol sets, logos, fonts, reel frames, interfaces and win animations, from the first thumbnail to the finished graphics package. Several games delivered entirely on his own, including the style guide for a large project with several artists.', eyebrow: 'Titan Gaming GmbH · 2007 – 2026', facts: [['Studio', 'Titan Gaming GmbH, Laxenburg'], ['Years', '2007 – 2026'], ['On this page', '4 games'], ['Trade fairs', 'ICE London · G2E Las Vegas']], index: 'Games on this page', rights: 'All games and artwork © Titan Gaming GmbH · © Merkur Gaming' },
+  de: { title: 'Casino & Slots', intro: '19 Jahre in der Glücksspielbranche: Symbolsets, Logos, Schriften, Walzenrahmen, Interfaces und Gewinnanimationen, vom ersten Thumbnail bis zum fertigen Grafikpaket. Mehrere Spiele komplett eigenständig umgesetzt, inklusive Stilvorgabe für ein Großprojekt mit mehreren Grafikern.', eyebrow: 'Titan Gaming GmbH · 2007 – 2026', facts: [['Studio', 'Titan Gaming GmbH, Laxenburg'], ['Jahre', '2007 – 2026'], ['Auf dieser Seite', '4 Spiele'], ['Messen', 'ICE London · G2E Las Vegas']], index: 'Spiele auf dieser Seite', rights: 'Alle Spiele und Grafiken © Titan Gaming GmbH · © Merkur Gaming' },
+}[lang];
+const games = (await worksFor('casino')).filter((w) => w.data.display === 'game');
+
+// his symbols from all four games, one strip per reel; the first cells are where the reels stop
+const sym = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/{the-final-frontier,daring-darlings,mystic-dew,fruits-tastylicious}/*.webp', { eager: true });
+const s = (path: string) => sym[`../../assets/art/${path}.webp`].default;
+const reels = [
+  ['fruits-tastylicious/seven', 'the-final-frontier/sym-r4', 'mystic-dew/elf', 'daring-darlings/jewel-heart', 'the-final-frontier/sym-crystal', 'fruits-tastylicious/bell', 'mystic-dew/salamander', 'the-final-frontier/sym-r2', 'daring-darlings/strawberry', 'fruits-tastylicious/lemon'],
+  ['the-final-frontier/anim-lion', 'daring-darlings/jewel-ruby', 'fruits-tastylicious/grape', 'mystic-dew/undine', 'the-final-frontier/sym-r3', 'daring-darlings/cherry', 'fruits-tastylicious/star', 'mystic-dew/gnome', 'the-final-frontier/sym-flower', 'fruits-tastylicious/melon'],
+  ['the-final-frontier/sym-flower', 'mystic-dew/wild', 'fruits-tastylicious/seven', 'daring-darlings/scatter', 'the-final-frontier/anim-fox', 'fruits-tastylicious/orange', 'mystic-dew/sylphe', 'daring-darlings/jewel-clover', 'the-final-frontier/sym-r1', 'fruits-tastylicious/plum'],
+  ['mystic-dew/sylphe', 'the-final-frontier/sym-r2', 'daring-darlings/mandarin', 'fruits-tastylicious/cherry', 'the-final-frontier/anim-bird', 'mystic-dew/elf', 'fruits-tastylicious/bell', 'daring-darlings/jewel-heart', 'the-final-frontier/sym-crystal', 'mystic-dew/salamander'],
+  ['daring-darlings/jewel-clover', 'fruits-tastylicious/star', 'the-final-frontier/sym-crystal', 'mystic-dew/gnome', 'fruits-tastylicious/lemon', 'the-final-frontier/sym-r4', 'daring-darlings/jewel-ruby', 'mystic-dew/wild', 'fruits-tastylicious/grape', 'the-final-frontier/anim-lion'],
+].map((r) => r.map(s));
+---
+<SetPage lang={lang} set="casino" title={copy.title} eyebrow={copy.eyebrow} intro={copy.intro} facts={copy.facts} pdf="Casino">
+  <Reels slot="art" reels={reels} />
+  <nav slot="top" class="wrap game-index" aria-label={copy.index}>
+    <ol>
+      {games.map((g, i) => (
+        <li style={g.data.hue !== undefined ? `--h: ${g.data.hue}` : undefined}><a href={`#${g.id}`}><span class="dot" aria-hidden="true" /><span class="mono">{String(i + 1).padStart(2, '0')}</span>{g.data.title[lang]}</a></li>
+      ))}
+    </ol>
+  </nav>
+  <p class="wrap rights mono">{copy.rights}</p>
+</SetPage>
+
+<style>
+  .game-index ol { list-style: none; margin: 0; padding: 20px 0; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  .game-index a { display: inline-flex; gap: 10px; align-items: baseline; color: var(--text-2); text-decoration: none; font-size: 15px; transition: color var(--fast) var(--ease); }
+  .game-index a:hover { color: var(--text); }
+  /* copyright line at the end of the games */
+  .rights { padding-block: 32px 8px; color: var(--text-3); font-size: 12px; }
+  @media print { .rights { padding-block: 4mm 0; color: #555; } }
+  .game-index .mono { font-size: 12px; color: var(--text-3); }
+  .game-index .dot { width: 8px; height: 8px; border-radius: 50%; align-self: center; background: oklch(0.70 0.12 var(--h, 0)); }
+  .game-index li:not([style]) .dot { display: none; }
+  .game-index a:hover .mono { color: var(--accent); }
+  @media print { .game-index { display: none; } }
+</style>

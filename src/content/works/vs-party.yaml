@@ -1,0 +1,14 @@
+title: { en: "The party", de: "Die Party" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 10
+display: lineup
+hue: 25
+stages:
+  - { kind: final, image: ../../assets/art/vs-party/1-vine.webp, label: { en: "Vine", de: "Vine" }, caption: { en: "An aspiring Rune Knight who sets out into the world to solve a mystery, and gets drawn into conflicts that span the whole world.", de: "Angehender Rune Knight, der in die Welt hinauszieht, um ein Mysterium zu lösen, und dabei in weltumspannende Konflikte verwickelt wird." }, focus: [284, 190], box: [89, 1, 511, 649] }
+  - { kind: final, image: ../../assets/art/vs-party/2-ryanda.webp, label: { en: "Ryanda", de: "Ryanda" }, caption: { en: "A fighter in exile who has left a painful past behind her.", de: "Eine Kämpferin im Exil, die eine schmerzhafte Vergangenheit hinter sich gelassen hat." }, focus: [268, 162], box: [6, 2, 466, 606] }
+  - { kind: final, image: ../../assets/art/vs-party/3-raidow.webp, label: { en: "Raidow", de: "Raidow" }, caption: { en: "A self-proclaimed ghost hunter who roams the land and seems to be searching for something.", de: "Selbsternannter Geisterjäger, der durch das Land zieht und nach etwas zu suchen scheint." }, focus: [322, 140], box: [0, 0, 686, 669] }
+  - { kind: final, image: ../../assets/art/vs-party/4-lynne.webp, label: { en: "Lynne", de: "Lynne" }, caption: { en: "The bubbly granddaughter of a great genius, whose own brilliance easily stands beside his.", de: "Quirlige Enkelin eines großen Genies, die sich mit ihrer Brillanz nicht vor ihm verstecken muss." }, focus: [192, 165], box: [0, 0, 362, 537] }
+  - { kind: final, image: ../../assets/art/vs-party/5-cara.webp, label: { en: "Cara", de: "Cara" }, caption: { en: "A travelling dancer with extraordinarily strong magic; there is more behind her pretty smile than anyone would guess.", de: "Reisende Tänzerin mit außergewöhnlich starker Magie, hinter deren hübschem Lächeln sich mehr verbirgt, als man ahnt." }, focus: [273, 180], box: [0, 0, 427, 592] }
+  - { kind: final, image: ../../assets/art/vs-party/6-yo.webp, label: { en: "Yo", de: "Yo" }, caption: { en: "Raised among the animals of the jungle, he struggles to find his way in the human world, but is never ashamed to try.", de: "Aufgewachsen bei den Tieren des Dschungels, tut er sich in der Menschenwelt schwer, scheut sich aber nicht, es zu versuchen." }, focus: [340, 143], box: [0, 0, 559, 516] }
+  - { kind: final, image: ../../assets/art/vs-party/7-rezo.webp, label: { en: "Rezo", de: "Rezo" }, caption: { en: "A stoic warrior of the Ehru, a people who have guarded the Soultree for countless generations.", de: "Ein stoischer Krieger vom Volk der Ehru, das seit unzähligen Generationen den Soultree beschützt." }, focus: [385, 155], box: [98, 1, 674, 638] }

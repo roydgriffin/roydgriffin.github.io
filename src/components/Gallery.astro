@@ -1,0 +1,28 @@
+---
+// Grid wrapper that turns every .card-media link inside into a PhotoSwipe gallery.
+interface Props { cols?: number; class?: string }
+const { cols = 3, class: cls } = Astro.props;
+---
+<div class:list={['gallery', cls]} style={`--cols:${cols}`} data-gallery>
+  <slot />
+</div>
+
+<script>
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 56px 32px;
+    align-items: start;
+  }
+  @media (max-width: 1023px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 639px) { .gallery { grid-template-columns: 1fr; gap: 40px; } }
+  .gallery.sketchbook { --cols: 4; gap: 32px 24px; }
+  /* print renders at a narrow page width: keep the chosen columns */
+  @media print { .gallery { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; gap: 6mm 5mm; } }
+  @media (max-width: 639px) { .gallery.sketchbook { grid-template-columns: repeat(2, 1fr); } }
+</style>

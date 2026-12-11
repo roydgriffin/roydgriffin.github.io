@@ -1,0 +1,10 @@
+title: { en: "Ufrir snow forest", de: "Schneeforst von Ufrir" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 41
+stages:
+  - { kind: final, image: ../../assets/art/vs-bg/ufrir-forest.webp }
+caption:
+  en: "Battle background."
+  de: "Kampfhintergrund."
+tools: [Clip Studio Paint]

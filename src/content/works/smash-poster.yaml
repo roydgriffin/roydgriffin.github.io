@@ -1,0 +1,15 @@
+title: { en: "Smash Bros. poster", de: "Smash-Bros.-Poster" }
+context: fanart
+fandom: Super Smash Bros.
+sets: [illustration]
+order: 30
+display: feature
+hue: 250
+transition: wipe
+stages:
+  - { kind: sketch, image: ../../assets/art/smash-poster/1-sketch.webp }
+  - { kind: final, image: ../../assets/art/smash-poster/2-colour.webp, label: { en: "Work in progress", de: "In Arbeit" } }
+caption:
+  en: "Dozens of fighters in one poster, all sketched first; the image is still a work in progress."
+  de: "Dutzende Kämpfer auf einem Poster, erst alle skizziert; das Bild ist noch in Arbeit."
+tools: [Clip Studio Paint]

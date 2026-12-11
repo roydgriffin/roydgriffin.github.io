@@ -1,0 +1,49 @@
+---
+// A single-image work (or an AE loop). Opens in the lightbox.
+import { Image, getImage } from 'astro:assets';
+import LoopVideo from './LoopVideo.astro';
+import { t, type Lang } from '../i18n/ui';
+import { ctxLabel, type Work } from '../lib/works';
+
+interface Props { work: Work; lang: Lang; compact?: boolean }
+const { work, lang, compact = false } = Astro.props;
+const d = work.data;
+const img = d.cover ?? (d.display === 'lineup' ? d.stages[0] : d.stages[d.stages.length - 1]).image;
+const fullImg = await getImage({ src: img, format: 'webp', quality: 90 });
+const title = d.title[lang];
+const wide = d.size !== 'normal' && !compact;
+const full = d.size === 'full' && !compact;
+const sizes = full ? '(min-width: 1360px) 1360px, 100vw' : wide ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
+---
+<article class:list={['card', { wide, full }]}>
+  {d.video ? (
+    <LoopVideo name={d.video.name} alpha={d.video.alpha} play={d.video.play} title={title} lang={lang} ratio={`${img.width} / ${img.height}`} />
+  ) : (
+    <a class="card-media" href={fullImg.src} data-pswp-width={img.width} data-pswp-height={img.height} aria-label={title}>
+      <Image src={img} alt={title} widths={[480, 800, 1200, 1800]} sizes={sizes} format="webp" quality={82} />
+    </a>
+  )}
+  <div class="card-body">
+    <p class="card-meta mono">{ctxLabel(work, lang)}{d.year && ` · ${d.year}`}{d.video && ' · Loop'}</p>
+    <h3 class="card-title">{title}</h3>
+    {d.caption && !compact && <p class="card-caption">{d.caption[lang]}</p>}
+  </div>
+</article>
+
+<style>
+  .card { display: grid; gap: 16px; align-content: start; }
+  .card.wide { grid-column: span 2; }
+  .card.full { grid-column: 1 / -1; }
+  @media (max-width: 639px) { .card.wide { grid-column: auto; } }
+  .card-media {
+    display: block; border-radius: var(--r-card); overflow: hidden;
+    background: var(--surface); box-shadow: 0 0 0 1px var(--line);
+    transition: box-shadow var(--fast) var(--ease);
+  }
+  .card-media:hover { box-shadow: 0 0 0 1px var(--line-strong); }
+  .card-media :global(img) { width: 100%; }
+  .card-body { display: grid; gap: 4px; }
+  .card-meta { color: var(--text-3); }
+  .card-title { font-size: 17px; }
+  .card-caption { font-size: 14px; line-height: 20px; color: var(--text-2); max-width: 36rem; margin-top: 4px; }
+</style>

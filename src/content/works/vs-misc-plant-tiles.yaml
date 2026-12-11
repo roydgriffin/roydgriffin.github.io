@@ -1,0 +1,6 @@
+title: { en: "Plant tiles", de: "Pflanzen-Tiles" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 64
+stages:
+  - { kind: final, image: ../../assets/art/vs-misc/plant-tiles.webp }

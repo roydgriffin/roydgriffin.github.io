@@ -1,0 +1,48 @@
+---
+// Sketch wall: a loose collage of sketch-only pieces, like pages pinned to the desk.
+// pinned={false}: the same masonry for finished pieces, straight and calm.
+import { Image, getImage } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import type { Work } from '../lib/works';
+
+interface Props { works: Work[]; lang: Lang; pinned?: boolean }
+const { works, lang, pinned = true } = Astro.props;
+const items = await Promise.all(works.map(async (w) => {
+  const s = w.data.stages[0];
+  return { w, s, full: (await getImage({ src: s.image, format: 'webp', quality: 90 })).src };
+}));
+const tilt = [-1.2, 0.8, -0.5, 1.4, -0.9, 0.4, 1.1, -1.5];
+---
+<ul class="wall" data-gallery data-pinned={pinned ? '' : undefined}>
+  {items.map(({ w, s, full }, i) => (
+    <li class="wall-item" style={pinned ? `--r:${tilt[i % tilt.length]}deg` : undefined}>
+      <a href={full} data-pswp-width={s.image.width} data-pswp-height={s.image.height}>
+        <Image src={s.image} alt={w.data.title[lang]} widths={[360, 720]} sizes="(min-width: 860px) 25vw, 50vw" format="webp" />
+      </a>
+      <p class="mono">{w.data.title[lang]}{w.data.fandom && w.data.fandom !== w.data.title.en && <span class="muted"> · {w.data.fandom}</span>}{w.data.year && <span class="muted"> · {w.data.year}</span>}</p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { initLightboxes } from '../lib/lightbox';
+  initLightboxes();
+</script>
+
+<style>
+  .wall { list-style: none; margin: 0 0 -40px; padding: 0; columns: 4 220px; column-gap: 32px; }
+  .wall-item { break-inside: avoid; margin-bottom: 40px; display: grid; gap: 12px; }
+  .wall-item a {
+    display: block; border-radius: 4px; overflow: hidden;
+    rotate: var(--r, 0deg);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 28px rgb(0 0 0 / 0.45);
+    transition: rotate var(--mid) var(--ease), translate var(--mid) var(--ease), box-shadow var(--fast) var(--ease);
+  }
+  .wall-item a:hover, .wall-item a:focus-visible { rotate: 0deg; translate: 0 -4px; }
+  .wall:not([data-pinned]) { columns: 3 280px; }
+  .wall:not([data-pinned]) .wall-item a { border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+  .wall:not([data-pinned]) .wall-item a:hover, .wall:not([data-pinned]) .wall-item a:focus-visible { translate: none; box-shadow: 0 0 0 1px var(--line-strong); }
+  .wall-item :global(img) { width: 100%; }
+  .wall-item p { color: var(--text-2); }
+  @media (max-width: 640px) { .wall { columns: 2; column-gap: 16px; margin-bottom: -24px; } .wall-item { margin-bottom: 24px; } }
+</style>

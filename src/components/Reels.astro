@@ -1,0 +1,52 @@
+---
+// Casino cover art: his own symbols on five reels. They spin once on load and stop left to right,
+// like a real slot; after that nothing moves. Reduced motion: they are simply there.
+import { getImage } from 'astro:assets';
+interface Props { reels: ImageMetadata[][] }
+const { reels } = Astro.props;
+const strips = await Promise.all(reels.map((syms) => Promise.all(syms.map(async (src) =>
+  (await getImage({ src, width: Math.min(320, src.width), format: 'webp', quality: 82 })).src))));
+---
+<div class="reels" aria-hidden="true">
+  {strips.map((strip, i) => (
+    <div class="reel">
+      <div class="strip" style={`--n: ${strip.length}; --i: ${i}`}>
+        {strip.map((src) => <div class="cell"><img src={src} alt="" decoding="async" /></div>)}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  /* a real 5 × 3 slot window: square cells of one fixed size, so every row lines up across the reels */
+  .reels {
+    --rows: 3;
+    position: absolute; right: 0; top: 50%; translate: 0 -50%;
+    width: 62%; aspect-ratio: 5 / var(--rows);
+    max-height: 86%;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 14%);
+    mask-composite: intersect;
+  }
+  .reel { position: relative; overflow: hidden; border-left: 1px solid var(--line); }
+  .strip {
+    display: block;
+    /* lands on the first three cells; starts (n - 3) cells further down the strip */
+    animation: spin calc(1300ms + var(--i) * 220ms) cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+  .cell { position: relative; aspect-ratio: 1; min-height: 0; overflow: hidden; }
+  .cell img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; mix-blend-mode: lighten; }
+  @keyframes spin { from { transform: translateY(calc((var(--rows) - var(--n)) / var(--n) * 100%)); } }
+  @media (prefers-reduced-motion: reduce) { .strip { animation: none; } }
+
+  @media (max-width: 860px) {
+    /* phones: five rows from the top, fading out behind the title */
+    .reels { --rows: 5; top: 0; translate: none; width: 100%; max-height: none; opacity: 0.5; mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 52%, transparent 92%); }
+  }
+  /* print: one still row band of symbols across the cover */
+  @media print {
+    .reels { top: 0; translate: none; width: 100%; aspect-ratio: auto; height: 100%; max-height: none; mask-image: none; }
+    .strip { animation: none; }
+    .cell { aspect-ratio: auto; height: 25mm; }
+  }
+</style>

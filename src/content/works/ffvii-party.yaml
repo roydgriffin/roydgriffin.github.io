@@ -1,0 +1,17 @@
+title: { en: "Final Fantasy VII tribute", de: "Final Fantasy VII Tribute" }
+context: fanart
+fandom: Final Fantasy VII
+sets: [illustration]
+order: 10
+display: feature
+hue: 345
+transition: wipe
+stages:
+  - { kind: sketch, image: ../../assets/art/ffvii-party/1-sketch.webp }
+  - { kind: lineart, image: ../../assets/art/ffvii-party/2-lines.webp, transition: fade }
+  - { kind: flats, image: ../../assets/art/ffvii-party/3-colour.webp, label: { en: "Colour", de: "Farbe" } }
+  - { kind: final, image: ../../assets/art/ffvii-party/4-final.webp, label: { en: "Light & background", de: "Licht & Hintergrund" } }
+caption:
+  en: "The heroes of Final Fantasy VII in one composition: pencil on paper, inked and painted digitally."
+  de: "Die Helden aus Final Fantasy VII in einer Komposition: Bleistift auf Papier, digital getuscht und gemalt."
+tools: [Pencil, Clip Studio Paint]

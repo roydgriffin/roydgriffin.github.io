@@ -1,0 +1,55 @@
+---
+// Home: the hero (FF7 party, pencil to paint) and the four doors. Everything else lives on its own page.
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Doors from '../../components/Doors.astro';
+import { worksFor, isSketchOnly } from '../../lib/works';
+import { localePaths, href } from '../../lib/paths';
+import { t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const art = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/{daring-darlings,home,vs-shots,about}/*.webp', { eager: true });
+const a = (path: string) => art[`../../assets/art/${path}.webp`].default;
+
+const games = (await worksFor('casino')).filter((w) => w.data.display === 'game').length;
+const pieces = (await worksFor('illustration')).filter((w) => !isSketchOnly(w)).length;
+
+const copy = {
+  en: {
+    label: 'Sections',
+    casino: ['Symbol sets, logos, characters and game screens from 19 years of slot development', `${games} games · Titan Gaming GmbH`],
+    illustration: ['Fan art of the games he grew up with, from pencil to paint', `${pieces} pieces`],
+    'valiant-souls': ['His own RPG: party, enemies, battle backgrounds, sprites and music', 'Indie JRPG · free demo'],
+    about: ['Background, experience and contact, with the portfolio as PDF', 'CV · Contact'],
+  },
+  de: {
+    label: 'Bereiche',
+    casino: ['Symbolsets, Logos, Figuren und Spielbildschirme aus 19 Jahren Slotgame-Entwicklung', `${games} Spiele · Titan Gaming GmbH`],
+    illustration: ['Fan-Art zu den Spielen, mit denen er aufgewachsen ist, von Bleistift bis Farbe', `${pieces} Bilder`],
+    'valiant-souls': ['Sein eigenes RPG: Party, Gegner, Kampfhintergründe, Sprites und Musik', 'Indie-JRPG · kostenlose Demo'],
+    about: ['Werdegang, Erfahrung und Kontakt, dazu das Portfolio als PDF', 'Lebenslauf · Kontakt'],
+  },
+}[lang];
+
+const doors = [
+  { key: 'casino', img: a('daring-darlings/panel'), pos: '50% 25%' },
+  { key: 'illustration', img: a('home/smash-cut'), pos: '50% 36%' },
+  { key: 'valiant-souls', img: a('vs-shots/battle'), pos: '74% 50%' },
+  { key: 'about', img: a('about/ryo'), pos: '50% 36%' },
+].map((d) => {
+  const key = d.key as 'casino' | 'illustration' | 'valiant-souls' | 'about';
+  return { ...d, key, href: href(key, lang), title: t(lang, `nav.${key}`), text: copy[key][0], meta: copy[key][1] };
+});
+---
+<Base lang={lang} current="home">
+  <Hero lang={lang} />
+  <section id="work" class="wrap home-doors">
+    <Doors doors={doors} label={copy.label} />
+  </section>
+</Base>
+
+<style>
+  .home-doors { padding-block: 24px clamp(48px, 5vw, 72px); scroll-margin-top: calc(var(--header-h) + 16px); }
+</style>

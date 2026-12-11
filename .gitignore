@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.idea/
+*.log
+# originals stay local
+Lebenslauf*.pdf
+
+# originals (big). Web copies live in src/assets/art via npm run art
+/Art/
+
+# handover notes for setting up on another machine (in the zip, not in the public repo)
+HANDOVER.md

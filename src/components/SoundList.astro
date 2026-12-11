@@ -1,0 +1,109 @@
+---
+// Tracklist with one shared <audio>. Silent until the visitor presses play.
+import tracks from '../data/music.json';
+import { asset } from '../lib/paths';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const bars = (peaks: number[]) =>
+  peaks.map((p, i) => {
+    const h = Math.max(2, Math.round(p * 28));
+    return `<rect x="${i * 4}" y="${(32 - h) / 2}" width="2" height="${h}" rx="1"/>`;
+  }).join('');
+---
+<ol class="tracks" data-tracks data-play={t(lang, 'audio.play')} data-pause={t(lang, 'audio.pause')}>
+  {tracks.map((tr, i) => (
+    <li class="track" data-src={asset(`audio/${tr.file}`)}>
+      <button class="track-btn ptr" type="button" aria-label={`${t(lang, 'audio.play')}: ${tr.title[lang]}`}>
+        <span class="track-no mono">{String(i + 1).padStart(2, '0')}</span>
+        <span class="track-icon" aria-hidden="true">
+          <svg class="i-play" viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+          <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+        </span>
+        <span class="track-title">{tr.title[lang]}</span>
+      </button>
+      <div class="track-wave" role="slider" tabindex="-1" aria-label={tr.title[lang]} aria-valuemin="0" aria-valuemax={tr.duration} aria-valuenow="0">
+        <svg class="wave-base" viewBox={`0 0 ${tr.peaks.length * 4} 32`} preserveAspectRatio="none" set:html={bars(tr.peaks)} />
+        <svg class="wave-fill" viewBox={`0 0 ${tr.peaks.length * 4} 32`} preserveAspectRatio="none" set:html={bars(tr.peaks)} />
+      </div>
+      <span class="track-time mono">{fmt(tr.duration)}</span>
+    </li>
+  ))}
+</ol>
+
+<script>
+  const audio = new Audio();
+  audio.preload = 'none';
+  let current: HTMLElement | null = null;
+  let raf = 0;
+
+  const setState = (row: HTMLElement | null, playing: boolean) => {
+    document.querySelectorAll<HTMLElement>('.track').forEach((r) => {
+      const on = r === row && playing;
+      r.toggleAttribute('data-playing', on);
+      r.querySelector('.track-btn')?.toggleAttribute('data-on', r === row);
+    });
+  };
+  const tick = () => {
+    if (current && audio.duration) {
+      const p = audio.currentTime / audio.duration;
+      current.style.setProperty('--p', `${(p * 100).toFixed(2)}%`);
+      current.querySelector('.track-wave')?.setAttribute('aria-valuenow', String(Math.round(audio.currentTime)));
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  document.querySelectorAll<HTMLElement>('.track').forEach((row) => {
+    row.querySelector('.track-btn')!.addEventListener('click', () => {
+      if (current === row && !audio.paused) { audio.pause(); return; }
+      if (current !== row) {
+        current?.style.setProperty('--p', '0%');
+        current = row;
+        audio.src = row.dataset.src!;
+      }
+      audio.play();
+    });
+    row.querySelector('.track-wave')!.addEventListener('click', (e) => {
+      if (current !== row) return;
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      if (audio.duration) audio.currentTime = ((e as MouseEvent).clientX - r.left) / r.width * audio.duration;
+    });
+  });
+  audio.addEventListener('play', () => { setState(current, true); cancelAnimationFrame(raf); tick(); });
+  audio.addEventListener('pause', () => { setState(current, false); cancelAnimationFrame(raf); });
+  audio.addEventListener('ended', () => { current?.style.setProperty('--p', '0%'); setState(null, false); });
+</script>
+
+<style>
+  .tracks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .track {
+    --p: 0%;
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 48px;
+    align-items: center; gap: 24px;
+    min-height: 64px; border-bottom: 1px solid var(--line);
+    padding-left: 24px;
+  }
+  .track-btn {
+    display: flex; align-items: center; gap: 16px; min-width: 0;
+    height: 64px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left;
+    color: var(--text-2); transition: color var(--fast) var(--ease);
+  }
+  .track-btn:hover, .track[data-playing] .track-btn { color: var(--text); }
+  .track-no { color: var(--text-3); width: 20px; }
+  .track-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r); border: 1px solid var(--line-strong); flex: none; }
+  .track .i-pause, .track[data-playing] .i-play { display: none; }
+  .track[data-playing] .i-pause { display: block; }
+  .track-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-wave { position: relative; height: 32px; cursor: pointer; }
+  .track-wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wave-base { fill: rgb(238 240 245 / 0.16); }
+  .wave-fill { fill: var(--accent); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+  .track-time { color: var(--text-3); text-align: right; }
+  @media (max-width: 640px) {
+    .track { grid-template-columns: minmax(0, 1fr) 40px; gap: 12px; padding-left: 20px; }
+    .track-wave { grid-column: 1 / -1; grid-row: 2; margin-bottom: 16px; }
+    .track-no { display: none; }
+  }
+</style>

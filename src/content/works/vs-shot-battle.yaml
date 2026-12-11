@@ -1,0 +1,6 @@
+title: { en: "Battle", de: "Kampf" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 20
+stages:
+  - { kind: final, image: ../../assets/art/vs-shots/battle.webp }

@@ -1,0 +1,6 @@
+title: { en: "Element icons", de: "Element-Icons" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 60
+stages:
+  - { kind: final, image: ../../assets/art/vs-misc/elements.webp }

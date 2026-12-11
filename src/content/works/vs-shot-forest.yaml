@@ -1,0 +1,6 @@
+title: { en: "Forest, story scene", de: "Wald, Story-Szene" }
+context: valiant-souls
+sets: [valiant-souls]
+order: 21
+stages:
+  - { kind: final, image: ../../assets/art/vs-shots/forest.webp }

@@ -1,0 +1,85 @@
+---
+// Shared layout for the set pages (casino / illustration).
+import Base from '../layouts/Base.astro';
+import WorkProcess from './WorkProcess.astro';
+import WorkCard from './WorkCard.astro';
+import Gallery from './Gallery.astro';
+import SketchWall from './SketchWall.astro';
+import JustifiedRows from './JustifiedRows.astro';
+import Cover from './Cover.astro';
+import { worksFor, isProcess, isWall, type Set } from '../lib/works';
+import { t, type Lang } from '../i18n/ui';
+import { pdfHref } from '../lib/paths';
+
+interface Props {
+  lang: Lang;
+  set: Exclude<Set, 'home'>;
+  title: string;
+  eyebrow: string;
+  intro: string;
+  facts: (readonly string[])[];
+  pdf?: 'Casino' | 'Illustration' | 'Valiant-Souls';
+}
+const { lang, set, title, eyebrow, intro, facts, pdf } = Astro.props;
+const works = await worksFor(set);
+// closing walls: finished extras first, then the sketchbook
+const wall = works.filter(isWall);
+const more = wall.filter((w) => w.data.stages[0].kind !== 'sketch');
+const sketches = wall.filter((w) => w.data.stages[0].kind === 'sketch');
+const moreTitle = { casino: { en: 'More work', de: 'Weitere Arbeiten' }, illustration: { en: 'More illustrations', de: 'Weitere Illustrationen' }, 'valiant-souls': { en: 'More art', de: 'Weitere Bilder' } }[set][lang];
+// keep the yaml order: process pieces stand alone, runs of cards share one grid
+type Block = { kind: 'process'; work: (typeof works)[number] } | { kind: 'cards'; works: typeof works };
+const blocks: Block[] = [];
+for (const w of works.filter((w) => !isWall(w))) {
+  const last = blocks.at(-1);
+  if (isProcess(w)) blocks.push({ kind: 'process', work: w });
+  else if (last?.kind === 'cards') last.works.push(w);
+  else blocks.push({ kind: 'cards', works: [w] });
+}
+let flip = false;
+// one tinted band per piece (its own hue); a piece that shares the previous hue continues the band
+let prevHue: number | undefined;
+const band = (w: (typeof works)[number]) => {
+  const h = w.data.hue, cont = h !== undefined && h === prevHue;
+  prevHue = h;
+  return h === undefined ? {} : { 'data-tinted': '', 'data-cont': cont ? '' : undefined, style: `--h: ${h}` };
+};
+---
+<Base lang={lang} title={title} description={intro} current={set}>
+  <Cover materia={set} eyebrow={eyebrow} title={title} lead={intro} facts={facts}>
+    <slot name="art" slot="art" />
+    {pdf && <a slot="actions" class="btn btn-secondary" href={pdfHref(pdf, lang)} download>{t(lang, 'set.pdf')}</a>}
+  </Cover>
+
+  <slot name="top" />
+
+  {blocks.map((b) =>
+    b.kind === 'process' ? (
+      <div class="band" {...band(b.work)}><WorkProcess work={b.work} lang={lang} flip={(flip = !flip) === false} /></div>
+    ) : (
+      <section class="wrap set-grid">
+        <Gallery>{b.works.map((w) => <WorkCard work={w} lang={lang} />)}</Gallery>
+      </section>
+    ),
+  )}
+
+  <slot />
+
+  {more.length > 0 && (
+    <section class="chapter band">
+      <div class="wrap chapter-head"><h2 class="section-title">{moreTitle}</h2></div>
+      <div class="wrap chapter-body"><JustifiedRows works={more} lang={lang} rowHeight={380} /></div>
+    </section>
+  )}
+
+  {sketches.length > 0 && (
+    <section class="chapter band">
+      <div class="wrap chapter-head"><h2 class="section-title">{t(lang, 'sketchbook')}</h2></div>
+      <div class="wrap chapter-body"><SketchWall works={sketches} lang={lang} /></div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .set-grid { padding-block: 48px; }
+</style>
