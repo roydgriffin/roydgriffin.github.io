@@ -12,10 +12,13 @@ const { clips, lang } = Astro.props;
   {clips.map((c) => (
     <li style={`flex-grow: ${(c.w / c.h).toFixed(3)}`}>
       <button type="button" class="clip" style={`aspect-ratio: ${c.w} / ${c.h}`} aria-label={c.label[lang]}>
-        <video muted loop playsinline preload="none" poster={asset(`video/${c.name}.jpg`)} width={c.w} height={c.h}>
+        <video muted loop playsinline preload="none" width={c.w} height={c.h}>
           <source data-src={asset(`video/${c.name}.webm`)} type="video/webm" />
           <source data-src={asset(`video/${c.name}.mp4`)} type="video/mp4" />
         </video>
+        {/* the poster (= first frame) as a real image over the video: it only fades once frames are painted, so the
+            blank frame some browsers show while a video starts or resumes (Firefox with GPU decoding: white) stays hidden */}
+        <img class="clip-cover" src={asset(`video/${c.name}.jpg`)} alt="" width={c.w} height={c.h} loading="lazy" decoding="async" />
       </button>
       <p class="mono muted">{c.label[lang]}</p>
     </li>
@@ -29,30 +32,52 @@ const { clips, lang } = Astro.props;
     const vids = [...row.querySelectorAll('video')];
     const load = (v: HTMLVideoElement) => {
       if (v.dataset.loaded) return;
-      v.dataset.loaded = '';
+      v.dataset.loaded = '1';
+      v.preload = 'auto';
       v.querySelectorAll<HTMLSourceElement>('source').forEach((s) => (s.src = s.dataset.src!));
       v.load();
     };
-    vids.forEach((v) => v.closest('button')!.addEventListener('click', () => { load(v); v.paused ? v.play().catch(() => {}) : v.pause(); }));
+    // lift the cover after the second painted frame (a short beat later), not at play(): that is when the picture is really there
+    let gen = 0;
+    const reveal = (v: HTMLVideoElement) => {
+      const box = v.closest<HTMLElement>('.clip')!;
+      const mine = (box.dataset.gen = String(++gen));
+      const done = () => setTimeout(() => { if (box.dataset.gen === mine && !v.paused) box.setAttribute('data-live', ''); }, 60);
+      if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(() => v.requestVideoFrameCallback(done));
+      else { const on = () => { if (v.currentTime > 0) { v.removeEventListener('timeupdate', on); done(); } }; v.addEventListener('timeupdate', on); }
+    };
+    const start = (v: HTMLVideoElement) => { load(v); reveal(v); v.play().catch(() => {}); };
+    // off screen: pause, cover again and rewind, so coming back starts on the cover's own frame with no jump
+    const stop = (v: HTMLVideoElement) => {
+      v.pause();
+      const box = v.closest<HTMLElement>('.clip')!;
+      box.removeAttribute('data-live'); box.dataset.gen = '';
+      if (v.readyState > 0) v.currentTime = 0;
+    };
+    vids.forEach((v) => v.closest('button')!.addEventListener('click', () => (v.paused ? start(v) : v.pause())));
     if (reduce) return;
+    // start fetching a little before the row arrives, so the cover is up only briefly
+    const near = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && load(e.target as HTMLVideoElement)), { rootMargin: '300px 0px' });
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting) { load(v); v.play().catch(() => {}); } else v.pause();
+      if (e.isIntersecting) start(v); else stop(v);
     }), { threshold: 0.4 });
-    vids.forEach((v) => io.observe(v));
+    vids.forEach((v) => { near.observe(v); io.observe(v); });
   });
 </script>
 
 <style>
   .motion { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; align-items: flex-start; }
   .motion li { flex-basis: 0; min-width: 0; display: grid; gap: 10px; }
-  .clip { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; border-radius: var(--r-card); overflow: hidden; background: var(--bg-deep); box-shadow: 0 0 0 1px var(--line); }
+  .clip { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; border-radius: var(--r-card); overflow: hidden; background: var(--bg-deep); box-shadow: 0 0 0 1px var(--line); }
   .clip video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .clip-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity var(--fast) var(--ease); }
+  .clip[data-live] .clip-cover { opacity: 0; }
   .motion p { font-size: 12px; }
   @media (max-width: 760px) {
     .motion { flex-wrap: wrap; }
     .motion li { flex: 1 1 calc(50% - 8px) !important; }
     .motion li:last-child:nth-child(odd) { flex-basis: 100% !important; }
   }
-  @media print { .motion { gap: 4mm; } .clip { box-shadow: none; } }
+  @media print { .motion { gap: 4mm; } .clip { box-shadow: none; } .clip-cover { opacity: 1 !important; } }
 </style>

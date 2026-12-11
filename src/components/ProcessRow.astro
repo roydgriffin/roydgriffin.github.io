@@ -56,7 +56,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
     const N = steps.length;
     const load = () => {
       if (!video || video.dataset.loaded) return;
-      video.dataset.loaded = '';
+      video.dataset.loaded = '1';
       video.querySelectorAll<HTMLSourceElement>('source').forEach((s) => (s.src = s.dataset.src!));
       video.load();
     };

@@ -115,7 +115,7 @@ const hint = { en: 'Hover over or tap a character: win animation', de: 'Über ei
     const vids = cells.map((c) => c.querySelector('video')!);
     const load = () => vids.forEach((v) => {
       if (v.dataset.loaded) return;
-      v.dataset.loaded = '';
+      v.dataset.loaded = '1';
       v.querySelectorAll<HTMLSourceElement>('source').forEach((s) => (s.src = s.dataset.src!));
       v.preload = 'auto';
       v.load();
