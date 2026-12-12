@@ -79,5 +79,6 @@ const { clips, lang } = Astro.props;
     .motion li { flex: 1 1 calc(50% - 8px) !important; }
     .motion li:last-child:nth-child(odd) { flex-basis: 100% !important; }
   }
-  @media print { .motion { gap: 4mm; } .clip { box-shadow: none; } .clip-cover { opacity: 1 !important; } }
+  /* print: three short loops, not a full-width band, so "In motion" and the next section share a page */
+  @media print { .motion { gap: 4mm; max-width: 180mm; } .clip { box-shadow: none; } .clip-cover { opacity: 1 !important; } }
 </style>

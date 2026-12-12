@@ -16,7 +16,7 @@ npm run build               # production build in dist/
 | `src/pages/[...locale]/` | the pages (each one EN + DE): home, casino, illustration, valiant-souls, about, impressum |
 | `src/content/works/*.yaml` | one file per piece of work: titles, captions, stages, which page shows it |
 | `src/assets/art/` | web copies of the artwork (made by `npm run art`) |
-| `public/video`, `public/audio`, `public/pdf` | animations, music, the downloadable PDFs |
+| `public/video`, `public/audio` | animations, music |
 | `src/i18n/ui.ts` | short interface texts (menu, labels, footer) |
 | `src/site.ts` | name, email, city |
 
@@ -45,7 +45,9 @@ Every text exists in English and German. The German is Mario's own; change both 
 Add them to `Art/`, list videos in `scripts/import-media.mjs`, then `npm run media` (needs ffmpeg). It writes `public/video/<name>.{mp4,webm,jpg}`, `public/audio/*.mp3` and the track list with waveforms in `src/data/music.json`.
 
 ## PDFs
-With `npm run dev` running: `npm run pdf` writes `public/pdf/Mario-Posch-{Casino,Illustration,Valiant-Souls}[-DE].pdf` from the print layout (A4 landscape, `src/styles/print.css`). Images go in at full resolution. First time: `npx playwright install chromium`.
+One file per language, the complete portfolio: front page with contents, then Illustration, Valiant Souls, Casino (`Mario-Posch-Portfolio[-DE].pdf`), from the print layout of the pages (A4 landscape, `src/styles/print.css`). Images are scaled to 200 dpi at their printed size, so a file stays under 10 MB.
+
+The deploy builds them (`npm run build && npm run pdf:dist` → `dist/pdf`); they are not in git. To look at them locally: with `npm run dev` running, `npm run pdf` writes them to `public/pdf/` (ignored). First time: `npx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome.
 
 ## Deploy
 Every push to `main` builds and publishes the site (`.github/workflows/deploy.yml`). In the repo: Settings → Pages → Source: GitHub Actions. For a repo not named `<user>.github.io`, add the Actions variable `BASE_PATH=/<repo>`.

@@ -17,10 +17,13 @@ interface Props {
   title: string;
   eyebrow: string;
   intro: string;
+  /** a sentence for the interactive page only ("scroll or tap…"): follows the intro on screen, left out of print */
+  hint?: string;
   facts: (readonly string[])[];
-  pdf?: 'Casino' | 'Illustration' | 'Valiant-Souls';
+  /** show the "Download portfolio" button */
+  pdf?: boolean;
 }
-const { lang, set, title, eyebrow, intro, facts, pdf } = Astro.props;
+const { lang, set, title, eyebrow, intro, hint, facts, pdf } = Astro.props;
 const works = await worksFor(set);
 // closing walls: finished extras first, then the sketchbook
 const wall = works.filter(isWall);
@@ -46,9 +49,9 @@ const band = (w: (typeof works)[number]) => {
 };
 ---
 <Base lang={lang} title={title} description={intro} current={set}>
-  <Cover materia={set} eyebrow={eyebrow} title={title} lead={intro} facts={facts}>
+  <Cover materia={set} eyebrow={eyebrow} title={title} lead={intro} hint={hint} facts={facts}>
     <slot name="art" slot="art" />
-    {pdf && <a slot="actions" class="btn btn-secondary" href={pdfHref(pdf, lang)} download>{t(lang, 'set.pdf')}</a>}
+    {pdf && <a slot="actions" class="btn btn-secondary" href={pdfHref(lang)} download>{t(lang, 'set.pdf')} <span aria-hidden="true">↓</span></a>}
   </Cover>
 
   <slot name="top" />
@@ -66,9 +69,9 @@ const band = (w: (typeof works)[number]) => {
   <slot />
 
   {more.length > 0 && (
-    <section class="chapter band">
+    <section class="chapter band more">
       <div class="wrap chapter-head"><h2 class="section-title">{moreTitle}</h2></div>
-      <div class="wrap chapter-body"><JustifiedRows works={more} lang={lang} rowHeight={380} /></div>
+      <div class="wrap chapter-body"><JustifiedRows works={more} lang={lang} rowHeight={380} printRow={56} printWidth={230} /></div>
     </section>
   )}
 
@@ -82,4 +85,6 @@ const band = (w: (typeof works)[number]) => {
 
 <style>
   .set-grid { padding-block: 48px; }
+  /* print: the further pieces get a page of their own (two rows fill it) instead of starting under the last piece */
+  @media print { .more { break-before: page; } }
 </style>

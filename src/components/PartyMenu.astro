@@ -15,8 +15,13 @@ const members = await Promise.all(work.data.stages.map(async (s, i) => ({
   line: s.caption?.[lang],
   full: (await getImage({ src: s.image, format: 'webp', quality: 90 })).src,
   pos: `--w:${s.image.width};--fx:${s.focus?.[0] ?? s.image.width / 2};--fy:${s.focus?.[1] ?? s.image.height / 3}`,
+  // print: the figure's own outline (stage `box`: x, y, w, h in original px), to stand it on the card's bottom edge, centred
+  box: `--h:${s.image.height};--bx:${s.box?.[0] ?? 0};--by:${s.box?.[1] ?? 0};--bw:${s.box?.[2] ?? s.image.width};--bh:${s.box?.[3] ?? s.image.height}`,
 })));
 const n = members.length;
+// print cards: one scale for all, set by the widest figure; the card is just tall enough for the tallest one
+const maxBw = Math.max(...work.data.stages.map((s) => s.box?.[2] ?? s.image.width));
+const maxBh = Math.max(...work.data.stages.map((s) => s.box?.[3] ?? s.image.height));
 // how far bodies reach sideways from the head (original px, most busts): sets the scale on narrow stages
 const reach = 300;
 // most hair above the eyes (original px): the shared eye line sits that far down, so no head is cut off
@@ -39,9 +44,9 @@ const pad = (i: number) => String(i).padStart(2, '0');
   </div>
 
   <figure class="party-stage">
-    <div class="portraits" style={`--hair:${Math.round(hair)};--reach:${reach}`}>
+    <div class="portraits" style={`--hair:${Math.round(hair)};--reach:${reach};--maxbw:${maxBw};--card:${(maxBh * 1.08 / maxBw).toFixed(4)}`}>
       {members.map((m, i) => (
-        <a href={m.full} style={m.pos} data-pswp-width={m.img.width} data-pswp-height={m.img.height} data-on={String(i === 0)} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+        <a href={m.full} style={`${m.pos};${m.box}`} data-name={m.name} data-pswp-width={m.img.width} data-pswp-height={m.img.height} data-on={String(i === 0)} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
           <Image src={m.img} alt={m.name} widths={[m.img.width]} sizes={`${m.img.width}px`} format="webp" />
         </a>
       ))}
@@ -131,7 +136,7 @@ const pad = (i: number) => String(i).padStart(2, '0');
   .caption { grid-area: 1 / 1; display: grid; gap: 8px; align-content: start; transition: opacity var(--mid) var(--ease); }
   .caption[data-on='false'] { opacity: 0; pointer-events: none; }
   .big-name { font-family: var(--serif); font-size: clamp(48px, 6vw, 88px); line-height: 1; }
-  .caption .secondary { max-width: 28ch; font-size: 16px; line-height: 24px; }
+  .caption .secondary { max-width: 30ch; font-size: 15px; line-height: 22px; }
 
   @media (max-width: 960px) {
     .party { grid-template-columns: 1fr; gap: 24px; }
@@ -146,17 +151,30 @@ const pad = (i: number) => String(i).padStart(2, '0');
     .portraits { height: min(60svh, 86vw); }
     figcaption { padding: 0; }
   }
-  /* print: all seven side by side, same scale, faces on one line, names underneath */
+  /* print: the party as a line-up, four over three. One scale for everyone (the widest figure just fits its card), so
+     the real differences in height show; each figure stands on the card's bottom edge, centred on its own outline.
+     The cards are only as tall as the tallest figure needs; the name sits under each card. */
   @media print {
     .party { grid-template-columns: 1fr; padding-top: 6mm; }
     .party-menu { display: none; }
-    .party-stage { grid-template-columns: 1fr; gap: 3mm; }
-    .portraits { display: flex; gap: 3mm; height: 80mm; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-    .portraits :global(img) { -webkit-mask-image: none; mask-image: none; }
-    .portraits > a, .portraits > a[data-on='false'] { position: relative; inset: auto; flex: 1 1 0; height: 100%; opacity: 1; translate: none; overflow: hidden; border-radius: 3mm; background: #f1f1f4; }
-    figcaption { display: flex; gap: 3mm; padding: 0; }
-    .caption, .caption[data-on='false'] { flex: 1 1 0; opacity: 1; grid-area: auto; }
-    .caption .mono, .caption .secondary { display: none; }
-    .big-name { font-family: var(--sans); font-size: 10pt; text-align: center; }
+    .party-stage { grid-template-columns: 1fr; gap: 0; }
+    .portraits {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 4mm; height: auto; overflow: visible;
+      -webkit-mask-image: none; mask-image: none; --cw: 56mm; --name: 7mm;
+    }
+    .portraits > a, .portraits > a[data-on='false'] {
+      position: relative; inset: auto; flex: 0 0 var(--cw); height: calc(var(--cw) * var(--card) + var(--name));
+      opacity: 1; translate: none; overflow: hidden; break-inside: avoid;
+      container-type: inline-size; --s: calc(94cqw / var(--maxbw));
+    }
+    .portraits > a::before { content: ''; position: absolute; inset: 0 0 var(--name) 0; border-radius: 3mm; background: #f1f1f4; }
+    .portraits > a::after { content: attr(data-name); position: absolute; inset: auto 0 0 0; height: var(--name); display: grid; place-items: end center; font: 400 10pt/1 var(--sans); color: #111; }
+    .portraits :global(img) {
+      -webkit-mask-image: none; mask-image: none;
+      width: calc(var(--w) * var(--s)); top: auto;
+      left: calc(50cqw - (var(--bx) + var(--bw) / 2) * var(--s));
+      bottom: calc(var(--name) + (var(--by) + var(--bh) - var(--h)) * var(--s));
+    }
+    figcaption { display: none; }
   }
 </style>

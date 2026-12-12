@@ -145,7 +145,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
     .prow { break-inside: avoid; }
     .prow-pin { position: static !important; }
     .prow-runway { display: none !important; }
-    .prow-steps { grid-template-columns: repeat(var(--n), 45mm); gap: 4mm; }
+    .prow-steps { grid-template-columns: repeat(var(--n), minmax(0, 62mm)); gap: 4mm; }
     .prow-card :is(img, video) { opacity: 1 !important; filter: none !important; }
     .prow-card { box-shadow: none !important; }
     .prow-label { color: #000 !important; }

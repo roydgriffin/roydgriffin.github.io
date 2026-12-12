@@ -4,7 +4,10 @@
   :root { --bg: #fff; --surface: #fff; --text: #111; --text-2: #444; --text-3: #666; --line: #ddd; --line-strong: #ccc; }
   html, body { background: #fff !important; color: #111 !important; }
   .site-header .nav, .menu-btn, .site-footer, .loop-play, .btn, .hero-caption { display: none !important; }
-  .site-header { position: static !important; background: none !important; border: 0 !important; backdrop-filter: none !important; }
+  /* instructions for the interactive page ("hover, click or tap…") mean nothing on paper */
+  .screen-only { display: none !important; }
+  /* the portfolio's front page carries the name: no site header on every section */
+  .site-header { display: none !important; }
   .window { background: none !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #111 !important; }
   .card { break-inside: avoid; }
   .section { padding-block: 6mm; }

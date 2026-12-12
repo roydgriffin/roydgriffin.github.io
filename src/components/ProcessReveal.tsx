@@ -226,6 +226,7 @@ export default function ProcessReveal({
                   key={s.kind + i}
                   className="pr-layer"
                   data-index={i}
+                  data-final={i === stages.length - 1 ? '' : undefined}
                   data-tr={s.transition ?? transition}
                   data-on={String(i === 0)}
                   poster={s.video.poster}
@@ -244,6 +245,7 @@ export default function ProcessReveal({
                 <img
                   key={s.kind + i}
                   className="pr-layer"
+                  data-final={i === stages.length - 1 ? '' : undefined}
                   data-tr={s.transition ?? transition}
                   data-on={String(i === 0)}
                   src={s.src}

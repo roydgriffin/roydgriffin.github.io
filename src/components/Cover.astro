@@ -8,17 +8,19 @@ interface Props {
   eyebrow: string;
   title: string;
   lead?: string;
+  /** screen-only sentence after the lead (instructions for the interactive page) */
+  hint?: string;
   serif?: boolean;
   facts?: (readonly string[])[];
 }
-const { materia, eyebrow, title, lead, serif = false, facts = [] } = Astro.props;
+const { materia, eyebrow, title, lead, hint, serif = false, facts = [] } = Astro.props;
 ---
 <header class="cover" data-m={materia}>
   <div class="cover-art"><slot name="art" /></div>
   <div class="wrap cover-text">
     <p class="cover-eyebrow mono"><Materia kind={materia} size={28} />{eyebrow}</p>
     <h1>{title}</h1>
-    {lead && <p class:list={['cover-lead', { serif }]}>{lead}</p>}
+    {lead && <p class:list={['cover-lead', { serif }]}>{lead}{hint && <> <span class="screen-only">{hint}</span></>}</p>}
     {Astro.slots.has('actions') && <div class="cover-actions"><slot name="actions" /></div>}
   </div>
 </header>
@@ -59,14 +61,15 @@ const { materia, eyebrow, title, lead, serif = false, facts = [] } = Astro.props
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  /* print: the art becomes a band above the title, dark text on paper below it */
+  /* print: each set opens its section of the portfolio on a page of its own. The art as a large band, title, intro
+     and facts below it, together filling the page. */
   @media print {
-    .cover { min-height: 0; display: block; background: none; overflow: visible; break-after: avoid; }
+    .cover { min-height: 0; display: block; background: none; overflow: visible; break-before: page; break-after: avoid; break-inside: avoid; }
     .cover::after { content: none; }
-    .cover-art { position: relative; inset: auto; height: 50mm; border-radius: 3mm; overflow: hidden; background: #0b0d14; }
-    .cover-text { padding-block: 6mm 0; gap: 2.5mm; }
-    .cover h1 { font-size: 30pt; }
-    .cover-lead { font-size: 10.5pt; line-height: 1.45; max-width: 150mm; }
+    .cover-art { position: relative; inset: auto; height: 74mm; border-radius: 3mm; overflow: hidden; background: #0b0d14; }
+    .cover-text { padding-block: 8mm 0; gap: 3mm; }
+    .cover h1 { font-size: 40pt; }
+    .cover-lead { font-size: 11pt; line-height: 1.45; max-width: 170mm; }
     .cover-lead.serif { font-size: 12.5pt; line-height: 1.35; max-width: 200mm; }
     .cover h1, .cover-eyebrow { color: #111 !important; }
     .cover-lead { color: #333 !important; }

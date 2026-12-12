@@ -7,8 +7,8 @@ import type { Lang } from '../../i18n/ui';
 export const getStaticPaths = localePaths;
 const { lang } = Astro.props as { lang: Lang };
 const copy = {
-  en: { title: 'Illustration', intro: 'Fan art of media that mean a lot to me, and my own work inspired by them. Most pieces start in pencil on paper, then get inked and coloured in Clip Studio or Photoshop. Scroll or tap through each piece to watch it come together.', eyebrow: 'Fan art and own work', facts: [['Process', 'Pencil, ink, digital paint'], ['Tools', 'Clip Studio Paint · Photoshop']] },
-  de: { title: 'Illustration', intro: 'Fan-Art zu Medien, die mir viel bedeuten, und eigene Arbeiten, die davon inspiriert sind. Meist beginnt ein Bild mit Bleistift auf Papier, dann wird es in Clip Studio oder Photoshop getuscht und koloriert. Durch jedes Bild scrollen oder tippen und zusehen, wie es entsteht.', eyebrow: 'Fan-Art und eigene Arbeiten', facts: [['Ablauf', 'Bleistift, Tusche, digital gemalt'], ['Tools', 'Clip Studio Paint · Photoshop']] },
+  en: { title: 'Illustration', intro: 'Fan art of media that mean a lot to me, and my own work inspired by them. Most pieces start in pencil on paper, then get inked and coloured in Clip Studio or Photoshop.', hint: 'Scroll or tap through each piece to watch it come together.', eyebrow: 'Fan art and own work', facts: [['Process', 'Pencil, ink, digital paint'], ['Tools', 'Clip Studio Paint · Photoshop']] },
+  de: { title: 'Illustration', intro: 'Fan-Art zu Medien, die mir viel bedeuten, und eigene Arbeiten, die davon inspiriert sind. Meist beginnt ein Bild mit Bleistift auf Papier, dann wird es in Clip Studio oder Photoshop getuscht und koloriert.', hint: 'Durch jedes Bild scrollen oder tippen und zusehen, wie es entsteht.', eyebrow: 'Fan-Art und eigene Arbeiten', facts: [['Ablauf', 'Bleistift, Tusche, digital gemalt'], ['Tools', 'Clip Studio Paint · Photoshop']] },
 }[lang];
 const count = (await worksFor('illustration')).filter((w) => !isSketchOnly(w)).length;
 const facts = [[lang === 'de' ? 'Auf dieser Seite' : 'On this page', `${count} ${lang === 'de' ? 'Bilder' : 'pieces'}`], ...copy.facts];
@@ -22,6 +22,6 @@ const slices = [
   { src: a('ill-more/soi'), pos: '50% 30%' },
 ];
 ---
-<SetPage lang={lang} set="illustration" title={copy.title} eyebrow={copy.eyebrow} intro={copy.intro} facts={facts} pdf="Illustration">
+<SetPage lang={lang} set="illustration" title={copy.title} eyebrow={copy.eyebrow} intro={copy.intro} hint={copy.hint} facts={facts} pdf>
   <Slices slot="art" images={slices} />
 </SetPage>

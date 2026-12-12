@@ -22,6 +22,8 @@ jobs:
       - uses: withastro/action@v6
         with:
           node-version: 24
+          # the site, then the portfolio PDFs from the built pages into dist/pdf (they are not kept in git)
+          build-cmd: npx playwright install --with-deps chromium && npm run build && npm run pdf:dist
         env:
           # user site (<user>.github.io): leave BASE_PATH empty
           # project site: set repo variable BASE_PATH=/<repo-name>

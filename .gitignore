@@ -7,6 +7,9 @@ dist/
 # originals stay local
 Lebenslauf*.pdf
 
+# the portfolio PDFs are built by the deploy (npm run pdf / pdf:dist), not committed
+/public/pdf/
+
 # originals (big). Web copies live in src/assets/art via npm run art
 /Art/
 

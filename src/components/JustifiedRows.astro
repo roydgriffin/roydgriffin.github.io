@@ -8,8 +8,8 @@ import { Image, getImage } from 'astro:assets';
 import type { Lang } from '../i18n/ui';
 import type { Work } from '../lib/works';
 
-interface Props { works: Work[]; lang: Lang; /** target row height at ~1260px width */ rowHeight?: number }
-const { works, lang, rowHeight = 340 } = Astro.props;
+interface Props { works: Work[]; lang: Lang; /** target row height at ~1260px width */ rowHeight?: number; /** target row height in print, mm */ printRow?: number; /** print width, mm (narrower = lower rows, to fit a page) */ printWidth?: number }
+const { works, lang, rowHeight = 340, printRow = 60, printWidth = 269 } = Astro.props;
 const WIDTH = 1260;
 
 const items = await Promise.all(works.map(async (w) => {
@@ -39,10 +39,12 @@ const ars = items.map((i) => i.ar);
 const ends = (rows: number[][]) => new Set(rows.slice(0, -1).map((r) => r.at(-1)!));
 const deskRows = partition(ars, rowsFor(rowHeight, WIDTH));
 const deskEnd = ends(deskRows);
+// print (A4 landscape, 269 mm wide): fewer pictures per row than on screen, so each prints large and two rows fill a page
+const printEnd = ends(partition(ars, rowsFor(printRow, printWidth)));
 const phoneEnd = ends(partition(ars, rowsFor(200, 358))); // phones: ~2 per row, big enough to read
 const rowShare = new Map(deskRows.flatMap((r) => r.map((i) => [i, ars[i] / r.reduce((a, j) => a + ars[j], 0)] as const)));
 ---
-<ul class="jrows" data-gallery>
+<ul class="jrows" data-gallery style={`--pw: ${printWidth}mm`}>
   {items.map(({ w, img, ar, full }, i) => (
     <>
       <li style={`flex-grow: ${ar.toFixed(4)}`}>
@@ -51,7 +53,7 @@ const rowShare = new Map(deskRows.flatMap((r) => r.map((i) => [i, ars[i] / r.red
         </a>
         <p class="mono">{w.data.title[lang]}</p>
       </li>
-      {(deskEnd.has(i) || phoneEnd.has(i)) && <li class="br" data-desk={deskEnd.has(i) ? '' : undefined} data-phone={phoneEnd.has(i) ? '' : undefined} aria-hidden="true" />}
+      {(deskEnd.has(i) || phoneEnd.has(i) || printEnd.has(i)) && <li class="br" data-desk={deskEnd.has(i) ? '' : undefined} data-phone={phoneEnd.has(i) ? '' : undefined} data-print={printEnd.has(i) ? '' : undefined} aria-hidden="true" />}
     </>
   ))}
 </ul>
@@ -76,10 +78,10 @@ const rowShare = new Map(deskRows.flatMap((r) => r.map((i) => [i, ars[i] / r.red
     .br:not([data-phone]) { display: none; }
   }
   @media print {
-    .jrows { column-gap: 3mm; margin-bottom: 0; }
+    .jrows { column-gap: 3mm; margin-bottom: 0; max-width: var(--pw); }
     .jrows > li:not(.br) { margin-bottom: 5mm; }
-    .br[data-desk] { display: block !important; }
-    .br:not([data-desk]) { display: none !important; }
+    .br[data-print] { display: block !important; }
+    .br:not([data-print]) { display: none !important; }
     .jrows a { box-shadow: none; }
   }
 </style>

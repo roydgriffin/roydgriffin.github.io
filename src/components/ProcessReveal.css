@@ -101,7 +101,7 @@
 .pr-window { padding: 20px 24px 24px; }
 .pr-meta { color: var(--win-text-2); margin-bottom: 8px; }
 .pr-title { font-size: 20px; }
-.pr-caption { font-size: 14px; line-height: 20px; color: var(--win-text-2); margin-top: 8px; }
+.pr-caption { font-size: 15px; line-height: 22px; color: var(--win-text-2); margin-top: 8px; }
 
 .pr-stages { list-style: none; margin: 20px 0 0; padding: 16px 0 0 20px; border-top: 1px solid rgb(214 222 255 / 0.18); display: grid; gap: 2px; }
 .pr-stage {
@@ -145,18 +145,26 @@
   .pr-track { margin-top: 12px; }
 }
 
-/* ---------- print: the whole process as a strip ---------- */
+/* ---------- print: one piece per page. The finished image large on the left (as tall as the page allows), the
+   text and the earlier stages as small tiles on the right, in order. A4 landscape leaves 269 × 186 mm. ---------- */
 @media print {
-  .pr, .pr[data-mode='scroll'] { height: auto !important; break-inside: avoid; }
-  .pr-sticky, .pr[data-mode='scroll'] .pr-sticky { position: static !important; height: auto !important; padding: 0 0 8mm !important; display: block; }
-  .pr-grid { display: block; }
-  .pr[data-small] .pr-frame { justify-content: flex-start; }
-  .pr-frame { display: flex; justify-content: center; gap: 3mm; max-height: none; max-width: none; aspect-ratio: auto !important; box-shadow: none; background: none; overflow: visible; border-radius: 0; }
-  .pr-layer, .pr-layer:first-child { position: static !important; flex: 1 1 0; min-width: 0; height: auto; max-height: 140mm; width: auto; object-fit: contain; opacity: 1 !important; visibility: visible !important; clip-path: none !important; transform: none !important; }
+  .pr, .pr[data-mode='scroll'] { height: auto !important; break-before: page; break-inside: avoid; }
+  .pr-sticky, .pr[data-mode='scroll'] .pr-sticky { position: static !important; height: auto !important; padding: 0 !important; display: block; }
+  .pr-grid, .pr[data-flip] .pr-grid, .pr[data-small] .pr-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 44mm 44mm; justify-content: stretch; grid-template-rows: auto auto auto 1fr;
+    column-gap: 6mm; row-gap: 4mm; align-items: start;
+  }
+  .pr-figure, .pr-frame { display: contents; }
+  .pr-layer, .pr-layer:first-child {
+    position: static !important; opacity: 1 !important; visibility: visible !important; clip-path: none !important; transform: none !important;
+    max-width: none; max-height: none; object-fit: contain;
+  }
+  .pr-layer[data-final] { grid-column: 1; grid-row: 1 / -1; width: 100%; height: 176mm; object-position: left top; }
+  .pr-layer:not([data-final]) { width: 100%; height: 38mm; object-position: center; background: #f1f1f4; border-radius: 2mm; }
+  .pr-text { grid-column: 2 / 4; grid-row: 1; }
   .pr-zoom, .pr-wipe, .pr-dots, .pr-stages, .pr-track, .pr-hint { display: none !important; }
-  .pr .pr-frame { max-width: none !important; max-height: none !important; }
-  .pr[data-small] .pr-layer, .pr[data-small] .pr-layer:first-child { flex: 0 1 45mm; max-height: 45mm; }
-  .pr-window { background: none !important; border: 0 !important; box-shadow: none !important; padding: 3mm 0 0; }
+  .pr-window { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0; }
   .pr-title { color: #000 !important; }
   .pr-caption, .pr-meta, .pr-tools { display: block !important; color: #444 !important; }
+  .pr-tools { padding: 2mm 0 0; }
 }

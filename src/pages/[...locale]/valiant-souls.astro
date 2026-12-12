@@ -55,7 +55,7 @@ const c = {
     play: 'Play the demo on itch.io',
     facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Two-person indie team plus a few helpers'], ['Demo', 'Chapter 1, free'], ['Status', 'In development']],
     shots: 'In game', shotsText: 'Maps, story scenes and the battle screen, as they look in the demo.',
-    party: 'The party', partyText: 'Seven heroes. Hover, click or tap a name to bring them forward.',
+    party: 'The party', partyText: 'Seven heroes.', partyHint: 'Hover, click or tap a name to bring them forward.',
     battle: 'Battle graphics', battleText: 'Graphics for the battles, and one monster from sketch to motion.',
     enemy: 'One enemy, start to finish', finished: 'Monsters & characters', motion: 'In motion',
     world: 'Battle backgrounds', worldText: 'Painted backdrops for the fights, one per region.',
@@ -68,7 +68,7 @@ const c = {
     play: 'Demo auf itch.io spielen',
     facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Indie-Team aus zwei Leuten und ein paar Helfern'], ['Demo', 'Kapitel 1, kostenlos'], ['Status', 'In Entwicklung']],
     shots: 'Im Spiel', shotsText: 'Karten, Story-Szenen und der Kampfbildschirm, so wie in der Demo.',
-    party: 'Die Party', partyText: 'Sieben Helden. Namen anfahren, anklicken oder antippen, um sie nach vorne zu holen.',
+    party: 'Die Party', partyText: 'Sieben Helden.', partyHint: 'Namen anfahren, anklicken oder antippen, um sie nach vorne zu holen.',
     battle: 'Kampfgrafik', battleText: 'Grafiken für die Kämpfe und ein Monster von der Skizze bis zur Bewegung.',
     enemy: 'Ein Gegner, von Anfang bis Ende', finished: 'Monster & Figuren', motion: 'In Bewegung',
     world: 'Kampfhintergründe', worldText: 'Gemalte Kulissen für die Kämpfe, eine pro Region.',
@@ -79,11 +79,11 @@ const c = {
 ---
 <Base lang={lang} title="Valiant Souls" description={c.eyebrow} current="valiant-souls">
   <!-- cover: the world, as slanted slices (one battle background each) -->
-  <Cover materia="valiant-souls" eyebrow={c.eyebrow} title="Valiant Souls" lead={c.logline} serif facts={c.facts}>
+  <Cover materia="valiant-souls" eyebrow={c.eyebrow} title="Valiant Souls" lead={c.logline} facts={c.facts}>
     <Slices slot="art" images={cover} />
     <Fragment slot="actions">
       <a class="btn btn-primary" href={ITCH} target="_blank" rel="noopener">{c.play} <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-secondary" href={pdfHref('Valiant-Souls', lang)} download>{t(lang, 'set.pdf')}</a>
+      <a class="btn btn-secondary" href={pdfHref(lang)} download>{t(lang, 'set.pdf')} <span aria-hidden="true">↓</span></a>
     </Fragment>
   </Cover>
 
@@ -106,7 +106,7 @@ const c = {
 
   <!-- party -->
   <section class="chapter band" data-tinted style={`--h: ${party.data.hue ?? 25}`}>
-    <div class="wrap chapter-head"><h2 class="section-title">{c.party}</h2><p class="secondary">{c.partyText}</p></div>
+    <div class="wrap chapter-head"><h2 class="section-title">{c.party}</h2><p class="secondary">{c.partyText} <span class="screen-only">{c.partyHint}</span></p></div>
     <PartyMenu work={party} lang={lang} />
   </section>
 
@@ -114,18 +114,18 @@ const c = {
   <section class="chapter band" data-tinted style="--h: 290">
     <div class="wrap chapter-head"><h2 class="section-title">{c.battle}</h2><p class="secondary">{c.battleText}</p></div>
     <div class="subgroup"><h3 class="wrap sub">{c.enemy}</h3><WorkProcess work={bunny} lang={lang} /></div>
-    <div class="subgroup"><h3 class="wrap sub">{c.finished}</h3><div class="wrap sub-body"><JustifiedRows works={battle} lang={lang} rowHeight={360} /></div></div>
+    <div class="subgroup"><h3 class="wrap sub">{c.finished}</h3><div class="wrap sub-body"><JustifiedRows works={battle} lang={lang} rowHeight={360} printRow={66} printWidth={230} /></div></div>
     <div class="subgroup"><h3 class="wrap sub">{c.motion}</h3><div class="wrap sub-body"><MotionRow clips={clips} lang={lang} /></div></div>
   </section>
 
   <!-- battle backgrounds -->
-  <section class="chapter band" data-tinted style="--h: 235">
+  <section class="chapter band flow" data-tinted style="--h: 235">
     <div class="wrap chapter-head"><h2 class="section-title">{c.world}</h2><p class="secondary">{c.worldText}</p></div>
     <div class="wrap chapter-body"><JustifiedRows works={backgrounds} lang={lang} rowHeight={300} /></div>
   </section>
 
   <!-- the rest stays neutral, like the closing walls on the other set pages -->
-  <section class="chapter band">
+  <section class="chapter band flow">
     <div class="wrap chapter-head"><h2 class="section-title">{c.misc}</h2><p class="secondary">{c.miscText}</p></div>
     <div class="wrap chapter-body"><JustifiedRows works={misc} lang={lang} rowHeight={300} /></div>
   </section>
@@ -166,16 +166,14 @@ const c = {
 
 
   @media print {
-    /* one chapter per page: headings no longer get stranded at the bottom */
+    /* the big chapters start a page; the small ones (one or two rows) follow on, so no page holds a single strip */
     .chapter { break-before: page; padding-block: 0; }
+    .chapter.flow { break-before: auto; padding-top: 6mm !important; }
     .soundtrack { display: none; }
     .chapter-head { grid-template-columns: 1fr; gap: 2mm; }
     .chapter-body { padding-top: 6mm; }
-    .subgroup { padding-top: 6mm; break-inside: avoid; }
-    /* each sub-chapter starts a page, so a heading never ends up alone at the bottom */
-    .subgroup + .subgroup { break-before: page; }
-    /* the two rows of battle graphics plus their heading must fit one A4 page */
-    .sub-body :global(.jrows) { max-width: 235mm; }
+    /* sub-chapters follow on and are never split; a heading always stays with what it introduces */
+    .subgroup { padding-top: 8mm; break-inside: avoid; }
     .sub { break-after: avoid; }
     .sub::before { content: none; }
   }

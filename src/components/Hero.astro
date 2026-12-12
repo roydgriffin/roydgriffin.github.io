@@ -4,7 +4,7 @@
 import { getEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import { t, type Lang } from '../i18n/ui';
-import { href } from '../lib/paths';
+import { href, pdfHref } from '../lib/paths';
 
 interface Props { lang: Lang; workId?: string }
 const { lang, workId = 'ffvii-party' } = Astro.props;
@@ -34,6 +34,7 @@ const portrait = !!final && final.height > final.width;
       <div class="hero-actions">
         <a class="btn btn-primary" href="#work">{t(lang, 'hero.primary')}</a>
         <a class="btn btn-secondary" href={href('about', lang)}>{t(lang, 'hero.secondary')}</a>
+        <a class="hero-pdf" href={pdfHref(lang)} download>{t(lang, 'set.pdf')} <span aria-hidden="true">↓</span></a>
       </div>
     </div>
 
@@ -76,7 +77,10 @@ const portrait = !!final && final.height > final.width;
   .hero-eyebrow { color: var(--text-3); }
   .hero-title { font-size: clamp(44px, 6vw, 80px); line-height: 1.02; letter-spacing: -0.02em; }
   .hero-lead { font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 36rem; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+  /* third, quieter action: a text link, so the two buttons keep their weight */
+  .hero-pdf { padding: 10px 8px; font-size: 15px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; transition: color var(--fast) var(--ease); }
+  .hero-pdf:hover { color: var(--text); text-decoration-color: currentColor; }
 
   .hero-caption {
     position: absolute; right: 0; bottom: 48px;

@@ -13,8 +13,8 @@ export function href(path: string, lang: Lang = 'en') {
 export const asset = (p: string) => `${BASE}/${p.replace(/^\/+/, '')}`;
 
 /** Portfolio PDF in the page's language: Casino → /pdf/Mario-Posch-Casino.pdf (en) or …-Casino-DE.pdf (de). */
-export const pdfHref = (name: 'Casino' | 'Illustration' | 'Valiant-Souls', lang: Lang) =>
-  asset(`pdf/Mario-Posch-${name}${lang === 'de' ? '-DE' : ''}.pdf`);
+/** the complete portfolio PDF (built by scripts/export-pdf.mjs during the deploy, not kept in git) */
+export const pdfHref = (lang: Lang) => asset(`pdf/Mario-Posch-Portfolio${lang === 'de' ? '-DE' : ''}.pdf`);
 
 /** getStaticPaths for pages that exist in every language: "/" (en) and "/de/". */
 export const localePaths = () => [
