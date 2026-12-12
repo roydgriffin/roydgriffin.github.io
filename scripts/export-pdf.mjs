@@ -94,7 +94,9 @@ if (!combineOnly) for (const lang of langs) for (const slug of PORTFOLIO) {
       const ar = img.naturalWidth / img.naturalHeight || 1;
       const fit = getComputedStyle(img).objectFit;
       const drawn = !r.width ? 0 : fit === 'contain' ? Math.min(r.width, r.height * ar) : fit === 'cover' ? Math.max(r.width, r.height * ar) : r.width;
-      const px = Math.max(64, Math.ceil((drawn * dpi) / 96));
+      // a picture can ask for more than the default in CSS (--pdf-dpi: the process stages, which people zoom into)
+      const own = Number(getComputedStyle(img).getPropertyValue('--pdf-dpi')) || 0;
+      const px = Math.max(64, Math.ceil((drawn * Math.max(dpi, own)) / 96));
       const u = new URL(img.dataset.best); u.searchParams.set('pdfw', String(px));
       img.src = u.href;
     });

@@ -110,22 +110,22 @@ const c = {
     <PartyMenu work={party} lang={lang} />
   </section>
 
-  <!-- battle graphics: process → finished → in motion, one region -->
+  <!-- battle graphics: process → finished → in motion, one region. The PDF shows only the finished graphics -->
   <section class="chapter band" data-tinted style="--h: 290">
-    <div class="wrap chapter-head"><h2 class="section-title">{c.battle}</h2><p class="secondary">{c.battleText}</p></div>
-    <div class="subgroup"><h3 class="wrap sub">{c.enemy}</h3><WorkProcess work={bunny} lang={lang} /></div>
-    <div class="subgroup"><h3 class="wrap sub">{c.finished}</h3><div class="wrap sub-body"><JustifiedRows works={battle} lang={lang} rowHeight={360} printRow={66} printWidth={230} /></div></div>
-    <div class="subgroup"><h3 class="wrap sub">{c.motion}</h3><div class="wrap sub-body"><MotionRow clips={clips} lang={lang} /></div></div>
+    <div class="wrap chapter-head"><h2 class="section-title">{c.battle}</h2><p class="secondary screen-only">{c.battleText}</p></div>
+    <div class="subgroup screen-only"><h3 class="wrap sub">{c.enemy}</h3><WorkProcess work={bunny} lang={lang} /></div>
+    <div class="subgroup"><h3 class="wrap sub">{c.finished}</h3><div class="wrap sub-body"><JustifiedRows works={battle} lang={lang} rowHeight={360} printRow={66} printWidth={204} /></div></div>
+    <div class="subgroup screen-only"><h3 class="wrap sub">{c.motion}</h3><div class="wrap sub-body"><MotionRow clips={clips} lang={lang} /></div></div>
   </section>
 
   <!-- battle backgrounds -->
-  <section class="chapter band flow" data-tinted style="--h: 235">
+  <section class="chapter band" data-tinted style="--h: 235">
     <div class="wrap chapter-head"><h2 class="section-title">{c.world}</h2><p class="secondary">{c.worldText}</p></div>
-    <div class="wrap chapter-body"><JustifiedRows works={backgrounds} lang={lang} rowHeight={300} /></div>
+    <div class="wrap chapter-body backgrounds"><JustifiedRows works={backgrounds} lang={lang} rowHeight={300} /></div>
   </section>
 
   <!-- the rest stays neutral, like the closing walls on the other set pages -->
-  <section class="chapter band flow">
+  <section class="chapter band">
     <div class="wrap chapter-head"><h2 class="section-title">{c.misc}</h2><p class="secondary">{c.miscText}</p></div>
     <div class="wrap chapter-body"><JustifiedRows works={misc} lang={lang} rowHeight={300} /></div>
   </section>
@@ -166,9 +166,8 @@ const c = {
 
 
   @media print {
-    /* the big chapters start a page; the small ones (one or two rows) follow on, so no page holds a single strip */
+    /* every chapter starts a page */
     .chapter { break-before: page; padding-block: 0; }
-    .chapter.flow { break-before: auto; padding-top: 6mm !important; }
     .soundtrack { display: none; }
     .chapter-head { grid-template-columns: 1fr; gap: 2mm; }
     .chapter-body { padding-top: 6mm; }
@@ -176,5 +175,10 @@ const c = {
     .subgroup { padding-top: 8mm; break-inside: avoid; }
     .sub { break-after: avoid; }
     .sub::before { content: none; }
+    /* backgrounds: one large, two beside it (like "In game"), so the three fill their page instead of one thin strip */
+    .backgrounds :global(.jrows) { display: grid; grid-template-columns: 168mm 75mm; gap: 4mm; align-content: start; }
+    .backgrounds :global(.jrows > li) { margin: 0 !important; }
+    .backgrounds :global(.jrows > li:first-child) { grid-row: span 2; }
+    .backgrounds :global(.jrows > .br) { display: none !important; }
   }
 </style>

@@ -45,7 +45,7 @@ Every text exists in English and German. The German is Mario's own; change both 
 Add them to `Art/`, list videos in `scripts/import-media.mjs`, then `npm run media` (needs ffmpeg). It writes `public/video/<name>.{mp4,webm,jpg}`, `public/audio/*.mp3` and the track list with waveforms in `src/data/music.json`.
 
 ## PDFs
-One file per language, the complete portfolio: front page with contents, then Illustration, Valiant Souls, Casino (`Mario-Posch-Portfolio[-DE].pdf`), from the print layout of the pages (A4 landscape, `src/styles/print.css`). Images are scaled to 200 dpi at their printed size, so a file stays under 10 MB.
+One file per language, the complete portfolio: front page with contents, then Illustration, Valiant Souls, Casino (`Mario-Posch-Portfolio[-DE].pdf`), from the print layout of the pages (A4 landscape, `src/styles/print.css`). Images are scaled to 200 dpi at their printed size; the process pictures (sketch, lines, colour, final) get more so they stay sharp when zoomed (`--pdf-dpi` in `src/components/ProcessReveal.css`). A file is about 11 MB. Anything with the class `screen-only` is left out of the PDF.
 
 The deploy builds them (`npm run build && npm run pdf:dist` → `dist/pdf`); they are not in git. To look at them locally: with `npm run dev` running, `npm run pdf` writes them to `public/pdf/` (ignored). First time: `npx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome.
 

@@ -198,6 +198,8 @@ export default function ProcessReveal({
       data-transition={transition}
       data-flip={flip ? '' : undefined}
       data-small={first.width < 900 ? '' : undefined}
+      data-wide={first.width > first.height ? '' : undefined}
+      data-count={n}
       data-live={scrubbing ? '' : undefined}
       style={{ ['--steps' as string]: n - 1 }}
     >

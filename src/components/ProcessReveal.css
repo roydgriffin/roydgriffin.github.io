@@ -150,18 +150,30 @@
 @media print {
   .pr, .pr[data-mode='scroll'] { height: auto !important; break-before: page; break-inside: avoid; }
   .pr-sticky, .pr[data-mode='scroll'] .pr-sticky { position: static !important; height: auto !important; padding: 0 !important; display: block; }
+  /* one piece fills one page (247 mm wide, up to 176 mm high). The finished picture sits top left, the text beside it, and
+     the earlier stages take all the space that is left, so line work stays readable */
   .pr-grid, .pr[data-flip] .pr-grid, .pr[data-small] .pr-grid {
-    display: grid; grid-template-columns: minmax(0, 1fr) 44mm 44mm; justify-content: stretch; grid-template-rows: auto auto auto 1fr;
-    column-gap: 6mm; row-gap: 4mm; align-items: start;
+    display: grid; justify-content: start; align-items: start; gap: 4mm; max-height: none;
   }
   .pr-figure, .pr-frame { display: contents; }
   .pr-layer, .pr-layer:first-child {
     position: static !important; opacity: 1 !important; visibility: visible !important; clip-path: none !important; transform: none !important;
-    max-width: none; max-height: none; object-fit: contain;
+    max-width: none; max-height: none; width: 100%; height: auto; object-fit: contain;
+    --pdf-dpi: 450; /* read by scripts/export-pdf.mjs: these are the pictures people zoom into */
   }
-  .pr-layer[data-final] { grid-column: 1; grid-row: 1 / -1; width: 100%; height: 176mm; object-position: left top; }
-  .pr-layer:not([data-final]) { width: 100%; height: 38mm; object-position: center; background: #f1f1f4; border-radius: 2mm; }
-  .pr-text { grid-column: 2 / 4; grid-row: 1; }
+  .pr-layer[data-final] { --pdf-dpi: 300; }
+  /* upright, 4 stages: finished picture, then a 2 × 2 block of text, sketch, lines, colour */
+  .pr .pr-grid { grid-template-columns: 120.8mm 59mm 59mm !important; grid-template-rows: 1fr 1fr; }
+  .pr-layer[data-final] { grid-column: 1; grid-row: 1 / -1; }
+  .pr-text { grid-column: 2; grid-row: 1; }
+  /* upright, 2 stages (sketch + final): the sketch is nearly as large as the finished picture */
+  .pr[data-count='2'] .pr-grid { grid-template-columns: 123mm 102mm !important; grid-template-rows: auto 1fr; }
+  .pr[data-count='2'] .pr-layer:not([data-final]) { grid-column: 2; grid-row: 2; align-self: end; }
+  /* landscape: finished picture over two of three columns, the stages in a row below it */
+  .pr[data-wide] .pr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: auto auto; }
+  .pr[data-wide] .pr-layer[data-final] { grid-column: 1 / 3; grid-row: 1; }
+  .pr[data-wide] .pr-layer:not([data-final]) { grid-row: 2; }
+  .pr[data-wide] .pr-text { grid-column: 3; grid-row: 1; }
   .pr-zoom, .pr-wipe, .pr-dots, .pr-stages, .pr-track, .pr-hint { display: none !important; }
   .pr-window { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0; }
   .pr-title { color: #000 !important; }
