@@ -15,7 +15,7 @@ const imgs = await Promise.all(doors.map((d) =>
     {doors.map((d, i) => (
       <li class="door" data-m={d.key}>
         <a href={d.href}>
-          <img src={imgs[i].src} srcset={imgs[i].srcSet.attribute} sizes="(min-width: 861px) 45vw, 100vw" alt="" loading="lazy" decoding="async"
+          <img src={imgs[i].src} srcset={imgs[i].srcSet.attribute} sizes="(min-width: 861px) 45vw, 100vw" alt="" loading="lazy" decoding="async" fetchpriority="low"
                data-ink={d.ink ? '' : undefined} style={d.pos ? `object-position: ${d.pos}` : undefined} />
           <span class="door-num mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <span class="door-body">

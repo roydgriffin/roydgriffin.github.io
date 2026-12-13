@@ -10,6 +10,6 @@ stages:
   - { kind: flats, image: ../../assets/art/snowbunny/3-colour.webp, label: { en: "Colour", de: "Farbe" } }
   - { kind: animation, image: ../../assets/art/snowbunny/3-colour.webp, video: snowbunny }
 caption:
-  en: "An enemy from paper to battle: pencil, clean lines, colour, then the battle animations."
-  de: "Ein Gegner vom Papier bis in den Kampf: Bleistift, Reinzeichnung, Farbe, dann die Kampfanimationen."
+  en: "From paper to battle: pencil, clean lines, colour, then the battle animations."
+  de: "Vom Papier bis in den Kampf: Bleistift, Reinzeichnung, Farbe, dann die Kampfanimationen."
 tools: [Pencil, Clip Studio Paint, After Effects]

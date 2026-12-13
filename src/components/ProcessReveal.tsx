@@ -92,23 +92,38 @@ export default function ProcessReveal({
   );
 
   /* ---------- warm up: fetch + decode every stage before the reader gets there ----------
-     Hidden layers are lazy, so without this the first wipe waits on a 2–3k px decode (visible lag). */
+     Hidden layers are lazy, so without this the first wipe waits on a 2–3k px decode (visible lag).
+     Starts only once the page has loaded and the browser is idle, so it never competes with the first screen. */
   useEffect(() => {
     const el = root.current;
     if (!el || n < 2) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        el.querySelectorAll<HTMLImageElement>('img.pr-layer').forEach((img) => {
-          img.loading = 'eager';
-          img.decode?.().catch(() => {});
-        });
-      },
-      { rootMargin: '150% 0px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    let io: IntersectionObserver | undefined;
+    let timer = 0;
+    const watch = () => {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io!.disconnect();
+          el.querySelectorAll<HTMLImageElement>('img.pr-layer').forEach((img) => {
+            img.loading = 'eager';
+            img.decode?.().catch(() => {});
+          });
+        },
+        { rootMargin: '100% 0px' },
+      );
+      io.observe(el);
+    };
+    const hasIdle = 'requestIdleCallback' in window;
+    const start = () => {
+      timer = hasIdle ? window.requestIdleCallback(watch, { timeout: 2000 }) : window.setTimeout(watch, 200);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      window.removeEventListener('load', start);
+      if (hasIdle) window.cancelIdleCallback(timer); else window.clearTimeout(timer);
+      io?.disconnect();
+    };
   }, [n]);
 
   /* ---------- go to a stage (scroll position in scrub mode, state otherwise) ---------- */

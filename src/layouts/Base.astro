@@ -4,6 +4,9 @@ import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/print.css';
+// the two text fonts of the first screen, preloaded so text doesn't wait for the CSS (Latin only: the page is EN/DE)
+import sansWoff from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import serifWoff from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 import { SITE } from '../site';
 import Materia from '../components/Materia.astro';
 import { t, type Lang } from '../i18n/ui';
@@ -32,6 +35,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    {lang === 'en' && current === 'home' && (
+      <script is:inline define:vars={{ toDe: switchLang(Astro.url.pathname, 'de') }}>
+        // Start page in the visitor's language: German browsers go to /de, once. A choice made with the EN / DE switch
+        // is kept (localStorage 'lang') and always wins. Only the start page: shared deep links open as sent.
+        // Not for automated browsers (the PDF export, crawlers driven by webdriver).
+        try {
+          if (!navigator.webdriver) {
+            const saved = localStorage.getItem('lang');
+            const pref = (navigator.languages || [navigator.language]).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => l === 'de' || l === 'en');
+            if (saved === 'de' || (!saved && pref === 'de')) location.replace(toDe + location.search + location.hash);
+          }
+        } catch (e) { /* storage blocked: stay on the page */ }
+      </script>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -42,6 +59,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0b0d14" />
+    <link rel="preload" href={sansWoff} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifWoff} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
@@ -57,7 +76,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               </li>
             ))}
           </ul>
-          <a class="lang mono" href={switchLang(Astro.url.pathname, other)} hreflang={other} lang={other} aria-label={t(lang, 'lang.switch')}>
+          <a class="lang mono" href={switchLang(Astro.url.pathname, other)} hreflang={other} lang={other} data-lang={other} aria-label={t(lang, 'lang.switch')}>
             <span class:list={{ on: lang === 'en' }}>EN</span>
             <span aria-hidden="true">/</span>
             <span class:list={{ on: lang === 'de' }}>DE</span>
@@ -110,6 +129,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && nav?.hasAttribute('data-open')) btn?.click();
       });
+
+      // the EN / DE switch is a choice: remember it, so the start page no longer follows the browser language
+      document.querySelectorAll<HTMLAnchorElement>('a[data-lang]').forEach((a) => a.addEventListener('click', () => {
+        try { localStorage.setItem('lang', a.dataset.lang!); } catch { /* storage blocked */ }
+      }));
 
       // mailto assembled client-side
       document.querySelectorAll<HTMLAnchorElement>('.js-mail').forEach((a) => {

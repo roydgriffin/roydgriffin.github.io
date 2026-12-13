@@ -37,7 +37,7 @@ const slices = await Promise.all(images.map(async ({ src, pos, ink: own, phone }
 <div class="slices" aria-hidden="true">
   {slices.map((s, i) => (
     <div class="slice" style={s.vars} data-ink={s.ink ? '' : undefined} data-nophone={s.hide ? '' : undefined}>
-      <img src={s.img.src} srcset={s.img.srcSet.attribute} sizes={`(min-width: 641px) ${Math.ceil(s.width)}vw, 60vw`} alt="" fetchpriority={i === 0 ? 'high' : undefined} />
+      <img src={s.img.src} srcset={s.img.srcSet.attribute} sizes={`(min-width: 641px) ${Math.ceil(s.width)}vw, 60vw`} alt="" fetchpriority={i === 0 ? 'high' : undefined} loading={s.hide ? 'lazy' : undefined} />
     </div>
   ))}
 </div>

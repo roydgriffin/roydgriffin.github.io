@@ -1,4 +1,4 @@
-title: { en: "Smash Bros. poster", de: "Smash-Bros.-Poster" }
+title: { en: "Smash Bros. poster", de: "Smash Bros. poster" }
 context: fanart
 fandom: Super Smash Bros.
 sets: [illustration]
@@ -10,6 +10,6 @@ stages:
   - { kind: sketch, image: ../../assets/art/smash-poster/1-sketch.webp }
   - { kind: final, image: ../../assets/art/smash-poster/2-colour.webp, label: { en: "Work in progress", de: "In Arbeit" } }
 caption:
-  en: "Dozens of fighters in one poster, all sketched first; the image is still a work in progress."
-  de: "Dutzende Kämpfer auf einem Poster, erst alle skizziert; das Bild ist noch in Arbeit."
+  en: "Sketched in pencil and assembled as a collage, then coloured digitally."
+  de: "Mit Bleistift skizziert und als Collage zusammengestellt, dann digital koloriert."
 tools: [Clip Studio Paint]

@@ -15,7 +15,6 @@ const c = {
   en: {
     title: 'About',
     role: 'Graphic designer and game artist · Wien',
-    lead: '2D artist from Vienna. 19 years of graphic design for casino games at Titan Gaming; on the side he works on his passion project, his own RPG.',
     me: 'About me',
     facts: [['Experience', '19 years of graphic design'], ['Last studio', 'Titan Gaming, 2007 – 2026'], ['Own project', 'Valiant Souls, an RPG'], ['Tools', 'Photoshop · Clip Studio Paint · After Effects · Cubase · RPG Maker']],
     pdfs: 'Portfolio as PDF',
@@ -31,7 +30,6 @@ const c = {
   de: {
     title: 'Über mich',
     role: 'Grafikdesigner und Game Artist · Wien',
-    lead: '2D-Artist aus Wien. 19 Jahre Grafikdesign für Casinospiele bei Titan Gaming; nebenbei arbeitet er an seinem Herzensprojekt, seinem eigenen RPG.',
     me: 'Über mich',
     facts: [['Erfahrung', '19 Jahre Grafikdesign'], ['Zuletzt', 'Titan Gaming, 2007 – 2026'], ['Eigenes Projekt', 'Valiant Souls, ein RPG'], ['Tools', 'Photoshop · Clip Studio Paint · After Effects · Cubase · RPG Maker']],
     pdfs: 'Portfolio als PDF',
@@ -67,7 +65,7 @@ const photo = a('about/ryo');
 
 ---
 <Base lang={lang} title={c.title} current="about">
-  <Cover materia="about" eyebrow={c.role} title={SITE.name} lead={c.lead} facts={c.facts}>
+  <Cover materia="about" eyebrow={c.role} title={SITE.name} facts={c.facts}>
     <Slices slot="art" images={sketches} ink />
     <Fragment slot="actions">
       <a class="btn btn-primary js-mail" data-u={SITE.emailUser} data-d={SITE.emailDomain} href="#contact">Email</a>

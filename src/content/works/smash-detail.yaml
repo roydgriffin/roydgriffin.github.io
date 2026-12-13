@@ -1,4 +1,4 @@
-title: { en: "Smash Bros. poster, detail", de: "Smash-Bros.-Poster, Detail" }
+title: { en: "Smash Bros. poster, detail", de: "Smash Bros. poster, detail" }
 context: fanart
 fandom: Super Smash Bros.
 sets: [home, illustration]
@@ -9,6 +9,9 @@ stages:
   - { kind: sketch, image: ../../assets/art/smash-detail/1-sketch.webp }
   - { kind: final, image: ../../assets/art/smash-detail/2-final.webp }
 caption:
-  en: "A close-up of the poster: drag to compare the sketch with the painting."
-  de: "Ein Ausschnitt aus dem Poster: ziehen, um Skizze und Malerei zu vergleichen."
+  en: "A close-up of the poster: drag to compare the sketch with the final artwork."
+  de: "Ein Ausschnitt aus dem Poster: ziehen, um Skizze und finales Artwork zu vergleichen."
+captionPrint:
+  en: "A close-up of the poster: the sketch beside the final artwork."
+  de: "Ein Ausschnitt aus dem Poster: Skizze und finales Artwork nebeneinander."
 tools: [Clip Studio Paint]

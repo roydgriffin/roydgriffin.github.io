@@ -34,7 +34,7 @@ const pad = (i: number) => String(i).padStart(2, '0');
       {members.map((m, i) => (
         <li>
           <button type="button" class="member ptr" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'} data-on={i === 0 ? '' : undefined}>
-            <span class="face" style={m.pos}><Image src={m.img} alt="" widths={[m.img.width]} sizes="200px" format="webp" /></span>
+            <span class="face" style={m.pos}><Image src={m.img} alt="" widths={[m.img.width]} sizes="200px" format="webp" fetchpriority="low" /></span>
             <span class="member-name">{m.name}</span>
             <span class="mono member-no">{pad(i + 1)}</span>
           </button>
@@ -47,7 +47,7 @@ const pad = (i: number) => String(i).padStart(2, '0');
     <div class="portraits" style={`--hair:${Math.round(hair)};--reach:${reach};--maxbw:${maxBw};--card:${(maxBh * 1.08 / maxBw).toFixed(4)}`}>
       {members.map((m, i) => (
         <a href={m.full} style={`${m.pos};${m.box}`} data-name={m.name} data-pswp-width={m.img.width} data-pswp-height={m.img.height} data-on={String(i === 0)} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
-          <Image src={m.img} alt={m.name} widths={[m.img.width]} sizes={`${m.img.width}px`} format="webp" />
+          <Image src={m.img} alt={m.name} widths={[m.img.width]} sizes={`${m.img.width}px`} format="webp" fetchpriority={i === 0 ? undefined : 'low'} />
         </a>
       ))}
     </div>
@@ -167,7 +167,7 @@ const pad = (i: number) => String(i).padStart(2, '0');
       opacity: 1; translate: none; overflow: hidden; break-inside: avoid;
       container-type: inline-size; --s: calc(94cqw / var(--maxbw));
     }
-    .portraits > a::before { content: ''; position: absolute; inset: 0 0 var(--name) 0; border-radius: 3mm; background: #f1f1f4; }
+    .portraits > a::before { content: ''; position: absolute; inset: 0 0 var(--name) 0; background: #f1f1f4; }
     .portraits > a::after { content: attr(data-name); position: absolute; inset: auto 0 0 0; height: var(--name); display: grid; place-items: end center; font: 400 10pt/1 var(--sans); color: #111; }
     .portraits :global(img) {
       -webkit-mask-image: none; mask-image: none;

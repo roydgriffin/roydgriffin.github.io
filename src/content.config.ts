@@ -56,6 +56,8 @@ const works = defineCollection({
       tagline: i18n.optional(),
       /** 1–2 lines: what HE did. ≤ 30 words. */
       caption: i18n.optional(),
+      /** the caption as printed (PDF), when the screen one asks for an interaction ("drag to compare…") */
+      captionPrint: i18n.optional(),
       tools: z.array(z.string()).default([]),
       /** lineup: images are cards with their own background, not cut-outs */
       framed: z.boolean().default(false),

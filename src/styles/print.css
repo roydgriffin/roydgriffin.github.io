@@ -6,6 +6,9 @@
   .site-header .nav, .menu-btn, .site-footer, .loop-play, .btn, .hero-caption { display: none !important; }
   /* instructions for the interactive page ("hover, click or tap…") mean nothing on paper */
   .screen-only { display: none !important; }
+  .print-only { display: revert !important; }
+  /* pictures, frames and cards: square corners everywhere on paper, one consistent look */
+  *, *::before, *::after { border-radius: 0 !important; }
   /* the portfolio's front page carries the name: no site header on every section */
   .site-header { display: none !important; }
   .window { background: none !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #111 !important; }

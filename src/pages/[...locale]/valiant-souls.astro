@@ -51,12 +51,13 @@ const clips: Clip[] = [
 const c = {
   en: {
     eyebrow: 'Indie JRPG · free demo on itch.io',
-    logline: 'In a world torn between ancient technology and tradition, the young Rune Knight Vine is caught between the fronts. He must find out why the energy that flows through all life is fading, and solve a mystery that runs through his own life.',
+    eyebrowPrint: 'Indie JRPG',
+    logline: 'In a world torn between ancient technology and tradition, the young Rune Knight Vine is caught between the fronts. He must find out why the Soul Energy that flows through all life is fading, and solve a mystery that runs through his own life.',
     play: 'Play the demo on itch.io',
-    facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Two-person indie team plus a few helpers'], ['Demo', 'Chapter 1, free'], ['Status', 'In development']],
-    shots: 'In game', shotsText: 'Maps, story scenes and the battle screen, as they look in the demo.',
-    party: 'The party', partyText: 'Seven heroes.', partyHint: 'Hover, click or tap a name to bring them forward.',
-    battle: 'Battle graphics', battleText: 'Graphics for the battles, and one monster from sketch to motion.',
+    facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Two-person indie team plus a few helpers'], ['Demo', 'Chapter 1, free', 'screen'], ['Status', 'In development']],
+    shots: 'In game', shotsText: 'Maps, story scenes and the battle screen.',
+    party: 'The party', partyText: '', partyHint: 'Click a portrait in the list to switch characters; click the large picture to see the full artwork.',
+    battle: 'Battle graphics', battleText: 'Monster graphics from sketch to motion.',
     enemy: 'One enemy, start to finish', finished: 'Monsters & characters', motion: 'In motion',
     world: 'Battle backgrounds', worldText: 'Painted backdrops for the fights, one per region.',
     misc: 'Miscellaneous', miscText: 'Icons, tiles, sprites and storyboards: the small pieces a game needs.',
@@ -64,12 +65,13 @@ const c = {
   },
   de: {
     eyebrow: 'Indie-JRPG · kostenlose Demo auf itch.io',
-    logline: 'In einer Welt, die zwischen antiker Technologie und Tradition zerrissen ist, gerät der angehende Rune Knight Vine zwischen die Fronten. Er muss nicht nur herausfinden, warum die Energie, die durch alles Leben fließt, immer schwächer wird, sondern auch ein Mysterium lösen, das sich durch sein eigenes Leben zieht.',
+    eyebrowPrint: 'Indie-JRPG',
+    logline: 'In einer Welt, die zwischen antiker Technologie und Tradition zerrissen ist, gerät der angehende Rune Knight Vine zwischen die Fronten. Er muss nicht nur herausfinden, warum die Soul Energie, die durch alles Leben fließt, immer schwächer wird, sondern auch ein Mysterium lösen, das sich durch sein eigenes Leben zieht.',
     play: 'Demo auf itch.io spielen',
-    facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Indie-Team aus zwei Leuten und ein paar Helfern'], ['Demo', 'Kapitel 1, kostenlos'], ['Status', 'In Entwicklung']],
-    shots: 'Im Spiel', shotsText: 'Karten, Story-Szenen und der Kampfbildschirm, so wie in der Demo.',
-    party: 'Die Party', partyText: 'Sieben Helden.', partyHint: 'Namen anfahren, anklicken oder antippen, um sie nach vorne zu holen.',
-    battle: 'Kampfgrafik', battleText: 'Grafiken für die Kämpfe und ein Monster von der Skizze bis zur Bewegung.',
+    facts: [['Engine', 'RPG Maker MZ'], ['Team', 'Indie-Team aus zwei Leuten und ein paar Helfern'], ['Demo', 'Kapitel 1, kostenlos', 'screen'], ['Status', 'In Entwicklung']],
+    shots: 'Im Spiel', shotsText: 'Maps, Story-Szenen und der Kampfbildschirm.',
+    party: 'Die Party', partyText: '', partyHint: 'Ein Porträt in der Liste anklicken, um die Figur zu wechseln; das große Bild öffnet das ganze Artwork.',
+    battle: 'Kampfgrafik', battleText: 'Monstergrafik von der Skizze bis zur Bewegung.',
     enemy: 'Ein Gegner, von Anfang bis Ende', finished: 'Monster & Figuren', motion: 'In Bewegung',
     world: 'Kampfhintergründe', worldText: 'Gemalte Kulissen für die Kämpfe, eine pro Region.',
     misc: 'Sonstiges', miscText: 'Icons, Tiles, Sprites und Storyboards: die kleinen Teile, die ein Spiel braucht.',
@@ -79,7 +81,7 @@ const c = {
 ---
 <Base lang={lang} title="Valiant Souls" description={c.eyebrow} current="valiant-souls">
   <!-- cover: the world, as slanted slices (one battle background each) -->
-  <Cover materia="valiant-souls" eyebrow={c.eyebrow} title="Valiant Souls" lead={c.logline} facts={c.facts}>
+  <Cover materia="valiant-souls" eyebrow={c.eyebrow} eyebrowPrint={c.eyebrowPrint} title="Valiant Souls" lead={c.logline} facts={c.facts}>
     <Slices slot="art" images={cover} />
     <Fragment slot="actions">
       <a class="btn btn-primary" href={ITCH} target="_blank" rel="noopener">{c.play} <span aria-hidden="true">↗</span></a>

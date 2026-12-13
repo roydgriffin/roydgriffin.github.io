@@ -6,19 +6,22 @@ import type { MateriaKey } from '../lib/materia';
 interface Props {
   materia: MateriaKey;
   eyebrow: string;
+  /** the eyebrow as printed (PDF), when the screen one points to the web */
+  eyebrowPrint?: string;
   title: string;
   lead?: string;
   /** screen-only sentence after the lead (instructions for the interactive page) */
   hint?: string;
   serif?: boolean;
+  /** [label, value] or [label, value, 'screen']: a fact that only means something on the website, left out of the PDF */
   facts?: (readonly string[])[];
 }
-const { materia, eyebrow, title, lead, hint, serif = false, facts = [] } = Astro.props;
+const { materia, eyebrow, eyebrowPrint, title, lead, hint, serif = false, facts = [] } = Astro.props;
 ---
 <header class="cover" data-m={materia}>
   <div class="cover-art"><slot name="art" /></div>
   <div class="wrap cover-text">
-    <p class="cover-eyebrow mono"><Materia kind={materia} size={28} />{eyebrow}</p>
+    <p class="cover-eyebrow mono"><Materia kind={materia} size={28} />{eyebrowPrint ? <><span class="screen-only">{eyebrow}</span><span class="print-only">{eyebrowPrint}</span></> : eyebrow}</p>
     <h1>{title}</h1>
     {lead && <p class:list={['cover-lead', { serif }]}>{lead}{hint && <> <span class="screen-only">{hint}</span></>}</p>}
     {Astro.slots.has('actions') && <div class="cover-actions"><slot name="actions" /></div>}
@@ -26,7 +29,7 @@ const { materia, eyebrow, title, lead, hint, serif = false, facts = [] } = Astro
 </header>
 {facts.length > 0 && (
   <dl class="wrap facts">
-    {facts.map(([k, v]) => (<div><dt class="mono">{k}</dt><dd>{v}</dd></div>))}
+    {facts.map(([k, v, only]) => (<div class={only === 'screen' ? 'screen-only' : undefined}><dt class="mono">{k}</dt><dd>{v}</dd></div>))}
   </dl>
 )}
 
@@ -66,7 +69,7 @@ const { materia, eyebrow, title, lead, hint, serif = false, facts = [] } = Astro
   @media print {
     .cover { min-height: 0; display: block; background: none; overflow: visible; break-before: page; break-after: avoid; break-inside: avoid; }
     .cover::after { content: none; }
-    .cover-art { position: relative; inset: auto; height: 74mm; border-radius: 3mm; overflow: hidden; background: #0b0d14; }
+    .cover-art { position: relative; inset: auto; height: 74mm; overflow: hidden; background: #0b0d14; }
     .cover-text { padding-block: 8mm 0; gap: 3mm; }
     .cover h1 { font-size: 40pt; }
     .cover-lead { font-size: 11pt; line-height: 1.45; max-width: 170mm; }
